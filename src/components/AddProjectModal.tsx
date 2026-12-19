@@ -15,7 +15,7 @@ export const AddProjectModal: React.FC<AddProjectModalProps> = ({
 }) => {
   const [title, setTitle] = useState('');
   const [subdomain, setSubdomain] = useState('');
-  const [category, setCategory] = useState<'ai' | 'web' | 'cli'>('web');
+  const [category, setCategory] = useState<'ai' | 'web' | 'cli' | 'mobile'>('web');
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
   const [problemSolved, setProblemSolved] = useState('');
@@ -41,6 +41,7 @@ export const AddProjectModal: React.FC<AddProjectModalProps> = ({
     const categoryLabelMap = {
       ai: 'AI & Automation',
       web: 'Web Apps',
+      mobile: 'Mobile Apps',
       cli: 'CLI & Tools'
     };
 
@@ -156,6 +157,7 @@ export const AddProjectModal: React.FC<AddProjectModalProps> = ({
               >
                 <option value="ai">AI & Automation</option>
                 <option value="web">Web Apps</option>
+                <option value="mobile">Mobile Apps</option>
                 <option value="cli">CLI & Tools</option>
               </select>
             </div>

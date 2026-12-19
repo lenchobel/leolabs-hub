@@ -27,6 +27,8 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
 
   if (!project) return null;
 
+  const isMobile = project.category === 'mobile';
+  const primaryHref = isMobile && project.releaseUrl ? project.releaseUrl : project.liveDemoUrl;
   const cloneCommand = `git clone ${project.githubUrl}.git`;
 
   const copyToClipboard = () => {
@@ -268,12 +270,16 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               </div>
 
               <div className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800 space-y-1.5">
-                <div className="text-xs font-mono text-zinc-400">DNS ROUTING & SUBDOMAIN</div>
+                <div className="text-xs font-mono text-zinc-400">
+                  {isMobile ? 'ANDROID PACKAGE & DISTRIBUTION' : 'DNS ROUTING & SUBDOMAIN'}
+                </div>
                 <div className="text-xs sm:text-sm font-mono text-zinc-200 font-medium">
-                  https://{project.subdomain}
+                  {isMobile ? project.subdomain : `https://${project.subdomain}`}
                 </div>
                 <p className="text-xs text-zinc-400">
-                  Edge deployment with automatic failover and TLS 1.3 termination.
+                  {isMobile
+                    ? 'Signed release APK hosted on Leo Labs for direct download. Also submitted to F-Droid for review.'
+                    : 'Edge deployment with automatic failover and TLS 1.3 termination.'}
                 </p>
               </div>
             </div>
@@ -293,7 +299,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               <span>Source Code</span>
             </a>
 
-            {project.hasDownloadRelease && project.releaseUrl && (
+            {project.hasDownloadRelease && project.releaseUrl && !isMobile && (
               <a
                 href={project.releaseUrl}
                 target="_blank"
@@ -315,13 +321,14 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               Close
             </button>
             <a
-              href={project.liveDemoUrl}
+              href={primaryHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-zinc-950 bg-white hover:bg-zinc-200 rounded-lg transition-colors min-h-[38px]"
             >
-              <span>Launch Live App</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              {isMobile ? <Download className="w-3.5 h-3.5" /> : null}
+              <span>{isMobile ? `Download ${project.releaseVersion || 'APK'}` : 'Launch Live App'}</span>
+              {isMobile ? null : <ExternalLink className="w-3.5 h-3.5" />}
             </a>
           </div>
         </div>

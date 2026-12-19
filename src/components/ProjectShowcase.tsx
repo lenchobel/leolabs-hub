@@ -40,6 +40,7 @@ export const ProjectShowcase: React.FC = () => {
       all: projectsList.length,
       ai: projectsList.filter((p) => p.category === 'ai').length,
       web: projectsList.filter((p) => p.category === 'web').length,
+      mobile: projectsList.filter((p) => p.category === 'mobile').length,
       cli: projectsList.filter((p) => p.category === 'cli').length
     };
     return counts;

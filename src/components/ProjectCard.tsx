@@ -10,6 +10,8 @@ interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onInspect, onDelete }) => {
   const [imageError, setImageError] = useState(false);
+  const isMobile = project.category === 'mobile';
+  const primaryHref = isMobile && project.releaseUrl ? project.releaseUrl : project.liveDemoUrl;
 
   return (
     <article className="group relative rounded-xl bg-[#0d0f14] border border-zinc-800 hover:border-zinc-700 transition-colors duration-200 flex flex-col justify-between overflow-hidden shadow-sm">
@@ -127,13 +129,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onInspect, on
         <div className="flex items-center gap-2 pt-2">
           {/* Launch App */}
           <a
-            href={project.liveDemoUrl}
+            href={primaryHref}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[40px] text-xs font-semibold text-zinc-950 bg-white hover:bg-zinc-200 rounded-lg transition-colors whitespace-nowrap"
           >
-            <span>Launch</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span>{isMobile ? 'Download APK' : 'Launch'}</span>
+            {isMobile ? <Download className="w-3.5 h-3.5" /> : <ExternalLink className="w-3.5 h-3.5" />}
           </a>
 
           {/* Source Code */}
@@ -151,7 +153,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onInspect, on
           )}
 
           {/* Download Release if available */}
-          {project.hasDownloadRelease && project.releaseUrl && (
+          {project.hasDownloadRelease && project.releaseUrl && !isMobile && (
             <a
               href={project.releaseUrl}
               target="_blank"

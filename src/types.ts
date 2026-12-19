@@ -1,4 +1,4 @@
-export type ProjectCategory = 'all' | 'ai' | 'web' | 'cli';
+export type ProjectCategory = 'all' | 'ai' | 'web' | 'cli' | 'mobile';
 
 export interface ProjectMetric {
   label: string;
@@ -16,7 +16,7 @@ export interface Project {
   id: string;
   title: string;
   tagline: string;
-  category: 'ai' | 'web' | 'cli';
+  category: 'ai' | 'web' | 'cli' | 'mobile';
   categoryLabel: string;
   description: string;
   problemSolved: string;

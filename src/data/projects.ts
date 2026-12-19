@@ -9,6 +9,70 @@ import { Project } from '../types';
  */
 export const PROJECTS: Project[] = [
   {
+    id: 'beatveil',
+    title: 'BeatVeil',
+    tagline: 'Quiet ad muting for Android music apps — local-only with no internet permission.',
+    category: 'mobile',
+    categoryLabel: 'Android App',
+    description:
+      'BeatVeil watches supported Android music apps, detects ads from Android media-session metadata, and temporarily mutes media volume until the ad ends. It runs fully on-device with no internet permission, no ads, and no tracking. A built-in Test Lab checks detection, pause restore, casting guard, and Zero-leak timing.',
+    problemSolved:
+      'Loud ads interrupt listening on Android music apps. BeatVeil mutes them locally and restores volume automatically without modifying the music app, requiring a login, or sending data over the network.',
+    techStack: [
+      'Kotlin',
+      'Jetpack Compose',
+      'Android MediaSession',
+      'NotificationListenerService',
+      'Gradle',
+      'Android 10+',
+      'MIT'
+    ],
+    subdomain: 'io.github.lenchobel.beatveil',
+    liveDemoUrl: '/downloads/beatveil-1.0.2.apk',
+    githubUrl: 'https://github.com/lenchobel/QuietBeatWorking',
+    hasDownloadRelease: true,
+    releaseUrl: '/downloads/beatveil-1.0.2.apk',
+    releaseVersion: 'v1.0.2',
+    image: '/projects/beatveil/banner.png',
+    featured: true,
+    status: 'stable',
+    metrics: [
+      { label: 'Network', value: '0 permissions', detail: 'No internet access' },
+      { label: 'Tests', value: '54/54', detail: 'Unit tests passing' },
+      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.2' }
+    ],
+    architectureDetails: {
+      overview:
+        'Native Android app built with Kotlin and Jetpack Compose. A NotificationListenerService observes media sessions from enabled apps, AdDetector evaluates metadata in pure Kotlin, and MuteEngine lowers media volume until the ad ends or playback pauses.',
+      flow: [
+        {
+          title: 'Observe media sessions',
+          description: 'NotificationListenerService reads metadata and playback state from enabled music apps.',
+          tech: 'Android MediaSession'
+        },
+        {
+          title: 'Detect ad signals',
+          description: 'AdDetector checks the standard ad flag, known ad ID prefixes, and title/artist rules.',
+          tech: 'Kotlin core + app profiles'
+        },
+        {
+          title: 'Mute and restore',
+          description: 'MuteEngine mutes media volume, holds through pauses, and restores the previous level when safe.',
+          tech: 'AudioManager + HoldPolicy'
+        },
+        {
+          title: 'Verify locally',
+          description: 'Built-in Test Lab simulates flagged ads, title matches, casting, and lookalike songs.',
+          tech: 'MediaSession LabPlayer'
+        }
+      ],
+      concurrencyModel:
+        'Single-process Android app. Media-session callbacks and scheduled checks run on the main thread through HandlerScheduler. Settings, stats, and debug logs stay in local SharedPreferences.',
+      throughputBenchmark:
+        '54 unit tests pass. Verified on a Samsung SM-M236L (Android 14) for mute/restore, pause handling, cast guard, Zero-leak timing, and lookalike-song false-positive guard. Release APK is signed and tested against the same app package.'
+    }
+  },
+  {
     id: 'regulatordigest2',
     title: 'RegDigest',
     tagline: 'Regulatory intelligence for Ethiopian businesses — search, monitor, and ask the regulator.',
@@ -134,5 +198,6 @@ export const CATEGORIES = [
   { id: 'all', label: 'All Projects' },
   { id: 'ai', label: 'AI & Automation' },
   { id: 'web', label: 'Web Apps' },
+  { id: 'mobile', label: 'Mobile Apps' },
   { id: 'cli', label: 'CLI & Tools' }
 ] as const;
