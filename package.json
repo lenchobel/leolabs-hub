@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Portfolio & Project Showcase for leolabs.com.et — Backend Architecture, Automated Voice Pipelines, Distributed Systems & Developer Tooling.",
+  "description": "Leo Labs — small, useful software built by Leo in Addis Ababa. Home of BeatVeil, RegDigest and more.",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",

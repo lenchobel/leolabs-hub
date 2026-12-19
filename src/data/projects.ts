@@ -1,11 +1,10 @@
-import { Project } from '../types';
+import type { Project } from '../types';
 
 /**
  * PRODUCTION PROJECTS CONFIGURATION FOR LEO (leolabs.com.et)
  * -------------------------------------------------------------
  * Real, currently-running or recently-shipped systems.
- * Add more entries below, or use the "+ Add Application"
- * button in the web interface to populate them when ready.
+ * Add more entries below as projects ship.
  */
 export const PROJECTS: Project[] = [
   {
@@ -157,7 +156,7 @@ export const PROJECTS: Project[] = [
         { title: 'Deploy', description: 'Pushed to Vercel on every commit.', tech: 'Vercel' }
       ],
       concurrencyModel: 'Static SPA — no server runtime.',
-      throughputBenchmark: 'Edge-cached HTML/JS; global TTFB under 100ms.'
+      throughputBenchmark: 'Static assets served from Vercel edge cache; no server runtime to warm.'
     }
   },
   {
@@ -171,7 +170,7 @@ export const PROJECTS: Project[] = [
     problemSolved:
       'When something fails and the stack trace lies, you want a fast "why is this wrong" probe — not a 200-line debug session.',
     techStack: ['Node.js', 'JavaScript'],
-    subdomain: 'whywrong.vercel.app',
+    subdomain: 'github.com/lenchobel/whywrong',
     liveDemoUrl: 'https://github.com/lenchobel/whywrong',
     githubUrl: 'https://github.com/lenchobel/whywrong',
     hasDownloadRelease: false,
@@ -179,7 +178,7 @@ export const PROJECTS: Project[] = [
     status: 'beta',
     metrics: [
       { label: 'Runtime', value: 'Node.js', detail: 'No external dependencies' },
-      { label: 'Footprint', value: '< 5KB', detail: 'Single-file script' }
+      { label: 'Footprint', value: 'Single file', detail: 'No external dependencies' }
     ],
     architectureDetails: {
       overview: 'A self-contained Node.js script that probes the failing condition and prints a structured diagnostic.',
@@ -189,7 +188,7 @@ export const PROJECTS: Project[] = [
         { title: 'Report', description: 'Prints a colorized diagnostic.', tech: 'ANSI' }
       ],
       concurrencyModel: 'Single-threaded CLI execution.',
-      throughputBenchmark: 'Completes a typical probe in under 50ms.'
+      throughputBenchmark: 'Single self-contained Node.js script; no build step or server required.'
     }
   }
 ];

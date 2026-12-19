@@ -1,109 +1,109 @@
-import React, { useState, useMemo } from 'react';
-import { Search, Filter } from 'lucide-react';
-import { PROJECTS, CATEGORIES } from '../data/projects';
-import { Project, ProjectCategory } from '../types';
+import { useCallback, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Search, SearchX, X } from 'lucide-react';
+import { CATEGORIES, PROJECTS } from '../data/projects';
+import type { Project, ProjectCategory } from '../types';
+import { Reveal, SectionLabel } from './PrintKit';
 import { ProjectCard } from './ProjectCard';
 import { ProjectDetailModal } from './ProjectDetailModal';
 
-export const ProjectShowcase: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [inspectingProject, setInspectingProject] = useState<Project | null>(null);
+function gridSpan(project: Project, index: number, count: number): string {
+  if (count === 1) return 'lg:col-span-12 lg:mx-auto lg:w-full lg:max-w-3xl';
+  if (count === 2) return 'lg:col-span-6';
+  if (count === 3 && index === 2) return 'lg:col-span-12';
+  if (project.id === 'beatveil' || project.id === 'whywrong') {
+    return 'lg:col-span-7';
+  }
+  return 'lg:col-span-5';
+}
 
-  // Source of truth: the data file. Visitors can only inspect, not add.
-  const projectsList = PROJECTS;
+export function ProjectShowcase() {
+  const [category, setCategory] = useState<ProjectCategory>('all');
+  const [query, setQuery] = useState('');
+  const [inspecting, setInspecting] = useState<Project | null>(null);
 
-  // Filter projects by category and search keyword
-  const filteredProjects = useMemo(() => {
-    return projectsList.filter((project) => {
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return PROJECTS.filter((project) => {
       const matchesCategory =
-        selectedCategory === 'all' ? true : project.category === selectedCategory;
-
+        category === 'all' || project.category === category;
       if (!matchesCategory) return false;
-
-      if (!searchQuery.trim()) return true;
-
-      const q = searchQuery.toLowerCase().trim();
-      const inTitle = project.title.toLowerCase().includes(q);
-      const inTagline = project.tagline.toLowerCase().includes(q);
-      const inDesc = project.description.toLowerCase().includes(q);
-      const inStack = project.techStack.some((tech) => tech.toLowerCase().includes(q));
-      const inSubdomain = project.subdomain.toLowerCase().includes(q);
-
-      return inTitle || inTagline || inDesc || inStack || inSubdomain;
+      if (!term) return true;
+      const haystack = [
+        project.title,
+        project.tagline,
+        project.description,
+        project.categoryLabel,
+        project.subdomain,
+        ...project.techStack,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(term);
     });
-  }, [projectsList, selectedCategory, searchQuery]);
+  }, [category, query]);
 
-  // Count items per category
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      all: projectsList.length,
-      ai: projectsList.filter((p) => p.category === 'ai').length,
-      web: projectsList.filter((p) => p.category === 'web').length,
-      mobile: projectsList.filter((p) => p.category === 'mobile').length,
-      cli: projectsList.filter((p) => p.category === 'cli').length
-    };
-    return counts;
-  }, [projectsList]);
+  const closeModal = useCallback(() => setInspecting(null), []);
+
+  const resetFilters = () => {
+    setCategory('all');
+    setQuery('');
+  };
 
   return (
-    <section id="applications" className="py-12 sm:py-16 md:py-20 border-b border-white/5 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-4 sm:gap-6">
-          <div>
-            <div className="text-xs font-mono tracking-wider text-zinc-400 uppercase mb-2">
-              01. Live Systems & Deployments
+    <section
+      id="applications"
+      className="scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+    >
+      <div className="mx-auto max-w-[1240px]">
+        <Reveal>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0">
+              <SectionLabel index="01" label="Selected apps" />
+              <h2 className="mt-4 font-display text-[clamp(2.6rem,6.5vw,5rem)] leading-[0.92] tracking-[-0.035em]">
+                Built to be used.
+                <br />
+                <span className="text-cobalt">Not to be ignored.</span>
+              </h2>
             </div>
-            <h2
-              className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white"
-              style={{ fontFamily: 'var(--font-display, sans-serif)' }}
-            >
-              Application Showcase
-            </h2>
-            <p className="text-zinc-400 text-xs sm:text-sm mt-1.5 max-w-xl leading-relaxed">
-              Production web applications, low-latency pipelines, and developer tools shipped
-              across the web, Telegram, and email.
+            <p className="max-w-sm shrink-0 border-l-2 border-ink pl-4 text-sm leading-relaxed text-ink-soft sm:text-base lg:mb-1.5">
+              Four working projects, one rule: useful first. Download BeatVeil
+              or open a live tool. Every link goes somewhere real.
             </p>
           </div>
+        </Reveal>
 
-          {/* Search */}
-          {projectsList.length > 0 && (
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search stack or name..."
-                className="w-full bg-[#10121a] border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors font-mono min-h-[38px]"
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Filter Bar (Only shown if applications exist) */}
-        {projectsList.length > 0 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-zinc-800/80">
-            <div className="flex items-center gap-1.5 p-1 bg-[#0d0f14] border border-zinc-800 rounded-lg overflow-x-auto max-w-full">
-              {CATEGORIES.map((cat) => {
-                const isActive = selectedCategory === cat.id;
-                const count = categoryCounts[cat.id] ?? 0;
+        <Reveal delay={0.06}>
+          <div className="mt-8 flex flex-col gap-4 border-y-2 border-ink py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              role="group"
+              aria-label="Filter projects by category"
+              className="flex flex-wrap gap-2"
+            >
+              {CATEGORIES.map((item) => {
+                const count =
+                  item.id === 'all'
+                    ? PROJECTS.length
+                    : PROJECTS.filter((p) => p.category === item.id).length;
+                const active = category === item.id;
                 return (
                   <button
-                    key={cat.id}
+                    key={item.id}
                     type="button"
-                    onClick={() => setSelectedCategory(cat.id as ProjectCategory)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap flex items-center gap-1.5 min-h-[36px] ${
-                      isActive
-                        ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                        : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
+                    aria-pressed={active}
+                    onClick={() => setCategory(item.id)}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink px-3.5 font-mono text-[10px] font-medium uppercase tracking-[0.09em] transition-colors ${
+                      active
+                        ? 'bg-ink text-paper shadow-[2px_2px_0_0_#F0B323]'
+                        : 'bg-paper text-ink hover:bg-mustard'
                     }`}
                   >
-                    <span>{cat.label}</span>
+                    {item.label}
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-                        isActive ? 'bg-zinc-300 text-zinc-950' : 'bg-zinc-800 text-zinc-400'
+                      className={`rounded-full px-1.5 py-0.5 text-[9px] leading-none ${
+                        active
+                          ? 'bg-paper text-ink'
+                          : 'bg-paper-deep text-ink-soft'
                       }`}
                     >
                       {count}
@@ -113,59 +113,90 @@ export const ProjectShowcase: React.FC = () => {
               })}
             </div>
 
-            <div className="text-xs text-zinc-500 font-mono">
-              Showing {filteredProjects.length} of {projectsList.length} systems
+            <div className="relative w-full lg:w-[270px]">
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-soft"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search apps, stacks..."
+                aria-label="Search apps"
+                className="print-input min-h-[44px] rounded-full py-2 pl-10 pr-11 text-base sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setQuery('')}
+                  className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors hover:bg-mustard"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
-        )}
 
-        {/* Responsive Grid or "Coming Soon" Empty State */}
-        {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProjects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                onInspect={(p) => setInspectingProject(p)}
-              />
-            ))}
+          <p
+            aria-live="polite"
+            className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft"
+          >
+            Showing {filtered.length} of {PROJECTS.length} projects
+          </p>
+        </Reveal>
+
+        {filtered.length > 0 ? (
+          <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+            <AnimatePresence mode="popLayout">
+              {filtered.map((project, index) => (
+                <motion.div
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className={`min-w-0 ${gridSpan(project, index, filtered.length)}`}
+                >
+                  <ProjectCard
+                    project={project}
+                    onInspect={setInspecting}
+                    className="h-full"
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
-        ) : projectsList.length > 0 ? (
-          <div className="py-12 sm:py-16 text-center rounded-xl bg-[#0d0f14] border border-zinc-800">
-            <Filter className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-white">No applications match your filter</h3>
-            <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-              No applications match "{searchQuery}" under {selectedCategory}.
+        ) : (
+          <div className="mt-6 rounded-[22px] border-2 border-dashed border-ink bg-paper-deep px-6 py-14 text-center">
+            <SearchX
+              size={38}
+              strokeWidth={1.6}
+              aria-hidden="true"
+              className="mx-auto text-ink-soft"
+            />
+            <h3 className="mt-4 font-display text-3xl leading-tight">
+              Nothing in that drawer.
+            </h3>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
+              Try a different word or reset the filters to see all four
+              projects.
             </p>
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedCategory('all');
-              }}
-              className="mt-4 px-4 py-2 text-xs font-medium text-white bg-zinc-800 hover:bg-zinc-700 rounded-lg transition-colors"
+              onClick={resetFilters}
+              className="btn-print mt-5 bg-mustard text-ink"
             >
-              Reset Filters
+              Clear filters
             </button>
-          </div>
-        ) : (
-          /* No projects registered yet — minimal placeholder, no admin UI */
-          <div className="rounded-xl border border-dashed border-zinc-800 bg-[#0d0f14]/60 p-8 sm:p-12 text-center">
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-              New systems shipping soon
-            </h3>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-md mx-auto leading-relaxed">
-              This section is being updated. Check back shortly.
-            </p>
           </div>
         )}
       </div>
 
-      {/* Detail / Spec Modal (read-only) */}
-      <ProjectDetailModal
-        project={inspectingProject}
-        onClose={() => setInspectingProject(null)}
-      />
+      <ProjectDetailModal project={inspecting} onClose={closeModal} />
     </section>
   );
-};
+}

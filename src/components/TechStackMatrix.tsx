@@ -1,204 +1,274 @@
-import React, { useState } from 'react';
-import { Database, Server, Code, Cpu, ExternalLink, CheckCircle2, ChevronRight, X } from 'lucide-react';
-import { TECH_STACK, TECH_CATEGORIES } from '../data/techStack';
+import { useState } from 'react';
+import {
+  ArrowUpRight,
+  Code,
+  Cpu,
+  Database,
+  Download,
+  Server,
+} from 'lucide-react';
 import { PROJECTS } from '../data/projects';
-import { TechItem } from '../types';
+import { TECH_CATEGORIES, TECH_STACK } from '../data/techStack';
+import type { TechItem } from '../types';
+import { Reveal, SectionLabel } from './PrintKit';
 
-export const TechStackMatrix: React.FC = () => {
+function categoryIcon(category: TechItem['category']) {
+  if (category === 'languages') {
+    return <Code className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  }
+  if (category === 'databases_ai') {
+    return <Database className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  }
+  if (category === 'infra') {
+    return <Server className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  }
+  return <Cpu className="h-4 w-4 shrink-0" aria-hidden="true" />;
+}
+
+function projectsForTech(tech: TechItem) {
+  return PROJECTS.filter((project) =>
+    tech.associatedProjects.includes(project.id),
+  );
+}
+
+export function TechStackMatrix() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [activeTech, setActiveTech] = useState<TechItem | null>(TECH_STACK[0]);
+  const [activeTech, setActiveTech] = useState<TechItem>(TECH_STACK[0]);
 
   const filteredTech = TECH_STACK.filter(
-    (item) => selectedCategory === 'all' || item.category === selectedCategory
+    (item) =>
+      selectedCategory === 'all' || item.category === selectedCategory,
   );
-
-  // Find projects using the active technology
-  const associatedProjectsList = activeTech
-    ? PROJECTS.filter((p) => activeTech.associatedProjects.includes(p.id))
-    : [];
-
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'languages':
-        return <Code className="w-4 h-4 text-zinc-300" />;
-      case 'databases_ai':
-        return <Database className="w-4 h-4 text-zinc-300" />;
-      case 'infra':
-        return <Server className="w-4 h-4 text-zinc-300" />;
-      default:
-        return <Cpu className="w-4 h-4 text-zinc-300" />;
-    }
-  };
+  const associatedProjects = projectsForTech(activeTech);
 
   return (
-    <section id="architecture" className="py-12 sm:py-16 md:py-20 border-b border-white/5 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mb-8 sm:mb-10">
-          <div className="text-xs font-mono tracking-wider text-zinc-400 uppercase mb-2">
-            02. Engineering Competencies
+    <section
+      id="stack"
+      className="scroll-mt-20 border-b-2 border-ink bg-paper py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0">
+              <SectionLabel index="02" label="Stack ledger" />
+              <h2 className="mt-4 font-display text-[clamp(2.6rem,6.5vw,5rem)] leading-[0.92] tracking-[-0.035em]">
+                Tools worn smooth.
+                <br />
+                <span className="text-vermilion">No shelf trophies.</span>
+              </h2>
+            </div>
+            <p className="max-w-sm border-l-2 border-ink pl-4 text-base leading-relaxed text-ink-soft sm:text-lg lg:mb-1.5">
+              The stack behind the work: backend services, retrieval, and
+              delivery tools I use to ship small things properly.
+            </p>
           </div>
-          <h2
-            className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white"
-            style={{ fontFamily: 'var(--font-display, sans-serif)' }}
+        </Reveal>
+
+        <Reveal delay={0.06}>
+          <div
+            role="group"
+            aria-label="Filter technologies by category"
+            className="mt-8 flex flex-wrap gap-2 border-y-2 border-ink py-4"
           >
-            Architecture & Tech Stack Matrix
-          </h2>
-          <p className="text-zinc-400 text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
-            A comprehensive overview of foundational technologies, distributed systems primitives, and AI orchestration engines powering Leo's production deployments.
-          </p>
-        </div>
-
-        {/* Category Filter Tabs */}
-        <div className="flex items-center gap-1.5 mb-6 sm:mb-8 p-1 bg-[#0d0f14] border border-zinc-800 rounded-lg overflow-x-auto max-w-full">
-          {TECH_CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
-                  isActive
-                    ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                    : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
-                }`}
-              >
-                <span>{cat.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Responsive Layout: 1 col on mobile, 12 cols on desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Tech Grid: 7 Cols on desktop */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {filteredTech.map((tech) => {
-              const isSelected = activeTech?.name === tech.name;
+            {TECH_CATEGORIES.map((category) => {
+              const active = selectedCategory === category.id;
               return (
                 <button
-                  key={tech.name}
+                  key={category.id}
                   type="button"
-                  onClick={() => setActiveTech(tech)}
-                  className={`text-left p-4 rounded-xl border transition-colors flex flex-col justify-between group min-h-[110px] ${
-                    isSelected
-                      ? 'bg-zinc-900/90 border-zinc-500 shadow-sm'
-                      : 'bg-[#0d0f14] border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900/40'
+                  aria-pressed={active}
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`inline-flex min-h-[44px] items-center rounded-full border-2 border-ink px-3.5 font-mono text-[10px] font-medium uppercase tracking-[0.09em] transition-colors sm:text-[11px] ${
+                    active
+                      ? 'bg-ink text-paper shadow-[2px_2px_0_0_#F0B323]'
+                      : 'bg-paper text-ink hover:bg-mustard'
                   }`}
                 >
-                  <div className="flex items-center justify-between w-full mb-2">
-                    <div className="flex items-center gap-2">
-                      {getCategoryIcon(tech.category)}
-                      <span className="font-semibold text-sm text-white">
-                        {tech.name}
-                      </span>
-                    </div>
-                    <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                        tech.level === 'Expert'
-                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                          : 'bg-zinc-800 text-zinc-300'
-                      }`}
-                    >
-                      {tech.level}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
-                    {tech.highlight}
-                  </p>
-
-                  <div className="mt-3 pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-zinc-500 w-full">
-                    <span>{tech.experienceYears}+ yrs</span>
-                    <span className="text-zinc-300 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                      {tech.associatedProjects.length} systems
-                      <ChevronRight className="w-3 h-3" />
-                    </span>
-                  </div>
+                  {category.label}
                 </button>
               );
             })}
           </div>
+        </Reveal>
 
-          {/* Active Tech Inspector: 5 Cols on desktop, full width on mobile/tablet */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 mt-4 lg:mt-0">
-            {activeTech ? (
-              <div className="p-5 sm:p-6 rounded-xl bg-[#0d0f14] border border-zinc-800 shadow-lg space-y-5">
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono text-zinc-500 mb-1.5">
-                    <span className="uppercase text-zinc-400">
-                      STACK INSPECTOR
-                    </span>
-                    <span>{activeTech.experienceYears}+ YEARS EXPERIENCE</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+        <div className="mt-7 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {filteredTech.map((tech, index) => {
+                const selected = activeTech.name === tech.name;
+                const linkedCount = projectsForTech(tech).length;
+                return (
+                  <button
+                    key={tech.name}
+                    type="button"
+                    onClick={() => setActiveTech(tech)}
+                    aria-pressed={selected}
+                    className={`group flex min-h-[124px] min-w-0 flex-col justify-between border-2 border-ink p-4 text-left transition-all duration-150 ${
+                      selected
+                        ? '-translate-y-0.5 bg-ink text-paper shadow-[4px_4px_0_0_#E5432A]'
+                        : 'bg-paper text-ink shadow-[3px_3px_0_0_#1B1714] hover:-translate-y-0.5 hover:bg-paper-deep active:translate-y-0 active:shadow-none'
+                    }`}
+                  >
+                    <div className="flex w-full items-start justify-between gap-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        {categoryIcon(tech.category)}
+                        <span className="break-words text-[15px] font-bold leading-tight">
+                          {tech.name}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${
+                          selected
+                            ? 'border-paper/60 text-mustard'
+                            : tech.level === 'Expert'
+                              ? 'border-ink bg-mustard text-ink'
+                              : 'border-ink text-ink-soft'
+                        }`}
+                      >
+                        {tech.level}
+                      </span>
+                    </div>
+
+                    <p
+                      className={`mt-2.5 line-clamp-2 break-words text-sm leading-snug ${
+                        selected ? 'text-paper/80' : 'text-ink-soft'
+                      }`}
+                    >
+                      {tech.highlight}
+                    </p>
+
+                    <div
+                      className={`mt-3 flex w-full items-center justify-between gap-2 border-t border-dashed pt-2.5 font-mono text-[9px] uppercase tracking-[0.1em] ${
+                        selected
+                          ? 'border-paper/35 text-paper/75'
+                          : 'border-ink/40 text-ink-soft'
+                      }`}
+                    >
+                      <span>
+                        {String(index + 1).padStart(2, '0')} /{' '}
+                        {tech.experienceYears}+ yrs
+                      </span>
+                      <span className="inline-flex items-center gap-1 transition-transform group-hover:translate-x-0.5">
+                        {linkedCount} {linkedCount === 1 ? 'app' : 'apps'}
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:col-span-5">
+            <div className="border-2 border-ink bg-paper shadow-[6px_6px_0_0_#1B1714]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-ink px-4 py-3 text-paper">
+                <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full border border-paper bg-vermilion"
+                  />
+                  Stack inspector
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-mustard">
+                  {activeTech.experienceYears}+ years
+                </span>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+                  Selected tool
+                </p>
+                <div className="mt-1 flex min-w-0 items-start gap-3">
+                  <span className="mt-1 text-cobalt">
+                    {categoryIcon(activeTech.category)}
+                  </span>
+                  <h3 className="min-w-0 break-words font-display text-[clamp(2rem,4vw,2.8rem)] leading-none tracking-[-0.03em]">
                     {activeTech.name}
                   </h3>
-                  <div className="mt-1 text-xs text-zinc-400 font-mono">
-                    Proficiency: <span className="text-emerald-400 font-semibold">{activeTech.level}</span>
-                  </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-zinc-950/80 border border-zinc-850 space-y-1.5">
-                  <div className="text-[11px] font-mono text-zinc-400 uppercase">ARCHITECTURAL ROLE</div>
-                  <p className="text-xs text-zinc-300 leading-relaxed">
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <span className="rounded-full border-2 border-ink bg-mustard px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]">
+                    {activeTech.level}
+                  </span>
+                  <span className="rounded-full border-2 border-ink bg-paper-deep px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]">
+                    {activeTech.experienceYears}+ yrs
+                  </span>
+                </div>
+
+                <div className="mt-5 border-l-4 border-vermilion bg-paper-deep p-4">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+                    In practice
+                  </p>
+                  <p className="mt-2 text-base leading-relaxed">
                     {activeTech.highlight}
                   </p>
                 </div>
 
-                {/* Deployed Systems */}
-                <div>
-                  <div className="text-xs font-mono text-zinc-400 uppercase tracking-wider mb-2.5">
-                    Deployed In Leo's Systems:
-                  </div>
-
-                  <div className="space-y-2">
-                    {associatedProjectsList.length > 0 ? (
-                      associatedProjectsList.map((proj) => (
-                        <div
-                          key={proj.id}
-                          className="p-3 rounded-lg bg-zinc-900/60 border border-zinc-800/80 flex items-center justify-between"
-                        >
-                          <div className="min-w-0 pr-2">
-                            <div className="text-xs font-semibold text-white truncate">
-                              {proj.title}
-                            </div>
-                            <div className="text-[11px] font-mono text-zinc-400 truncate">
-                              {proj.subdomain}
-                            </div>
-                          </div>
-                          <a
-                            href={proj.liveDemoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-2 text-zinc-400 hover:text-white rounded hover:bg-zinc-800 transition-colors shrink-0"
-                            title="Open live subdomain"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-xs text-zinc-500 italic p-2">
-                        Integrated across internal private microservices and scripts.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500 font-mono">
-                  <span>Verified Architecture</span>
-                  <span className="text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Production Ready
-                  </span>
+                <div className="mt-5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+                    Shows up in
+                  </p>
+                  {associatedProjects.length > 0 ? (
+                    <ul className="mt-2.5 space-y-2">
+                      {associatedProjects.map((project) => {
+                        const isDownload =
+                          project.hasDownloadRelease && project.releaseUrl;
+                        const href = isDownload
+                          ? project.releaseUrl!
+                          : project.liveDemoUrl;
+                        const isExternal = !href.startsWith('/');
+                        return (
+                          <li key={project.id}>
+                            <a
+                              href={href}
+                              {...(isDownload ? { download: '' } : {})}
+                              {...(isExternal
+                                ? { target: '_blank', rel: 'noreferrer' }
+                                : {})}
+                              className="flex min-h-[52px] items-center justify-between gap-3 border-2 border-ink bg-paper px-3 py-2.5 transition-colors hover:bg-mustard"
+                            >
+                              <span className="min-w-0">
+                                <span className="block break-words text-sm font-bold leading-tight">
+                                  {project.title}
+                                </span>
+                                <span className="mt-0.5 block break-all font-mono text-[10px] text-ink-soft">
+                                  {project.subdomain}
+                                </span>
+                              </span>
+                              {isDownload ? (
+                                <Download
+                                  className="h-4 w-4 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <ArrowUpRight
+                                  className="h-4 w-4 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 border border-dashed border-ink p-3 text-sm leading-relaxed text-ink-soft">
+                      Used in private builds and experiments. No public
+                      project link on file yet.
+                    </p>
+                  )}
                 </div>
               </div>
-            ) : null}
-          </div>
+
+              <div className="border-t-2 border-ink bg-paper-deep px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft">
+                {filteredTech.length} tools in this drawer / click a tile to
+                inspect
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
   );
-};
+}

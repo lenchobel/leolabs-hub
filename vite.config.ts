@@ -16,12 +16,12 @@ export default defineConfig(() => {
         devOptions: { enabled: false },
         includeAssets: ['icons/icon.svg', 'icons/icon-maskable.svg'],
         manifest: {
-          name: 'Leo Labs — Systems & Backend',
+          name: 'Leo Labs — Quiet software, sharp tools',
           short_name: 'Leo Labs',
           description:
-            'Portfolio & project showcase for leolabs.com.et — backend architecture, AI pipelines, and developer tooling.',
-          theme_color: '#090a0d',
-          background_color: '#090a0d',
+            'Small, useful apps built with care: BeatVeil for Android, RegDigest, Xampiest and whywrong.',
+          theme_color: '#f2e9d8',
+          background_color: '#f2e9d8',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',

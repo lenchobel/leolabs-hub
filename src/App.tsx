@@ -1,9 +1,3 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import React from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProjectShowcase } from './components/ProjectShowcase';
@@ -22,32 +16,25 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090a0d] text-zinc-100 flex flex-col selection:bg-zinc-800 selection:text-white bg-grid-pattern">
-      {/* Top Bar Navigation */}
-      <Navbar onOpenTerminal={handleOpenTerminal} />
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-paper text-ink">
+      <a
+        href="#applications"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:border-2 focus:border-ink focus:bg-mustard focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
+      >
+        Skip to apps
+      </a>
 
-      {/* Main Content Sections */}
+      <Navbar />
+
       <main className="flex-1">
-        {/* 1. Hero Section */}
         <Hero onOpenTerminal={handleOpenTerminal} />
-
-        {/* 2. Live Application Showcase (The Grid) */}
         <ProjectShowcase />
-
-        {/* 3. Architecture & Tech Stack Matrix */}
         <TechStackMatrix />
-
-        {/* 4. Interactive Terminal / CLI Widget */}
         <TerminalWidget />
-
-        {/* 5. Philosophy & Background */}
         <AboutSection />
-
-        {/* 6. Contact & Social Channels */}
         <ContactSection />
       </main>
 
-      {/* Footer */}
       <Footer />
     </div>
   );

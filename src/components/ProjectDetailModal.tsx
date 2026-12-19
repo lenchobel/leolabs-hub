@@ -1,338 +1,473 @@
-import React, { useEffect, useState } from 'react';
-import { X, ExternalLink, Github, Download, Check, Copy, Cpu, Activity, Server, Zap } from 'lucide-react';
-import { Project } from '../types';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Download,
+  Github,
+  Globe,
+  Package,
+  X,
+} from 'lucide-react';
+import type { Project } from '../types';
+import { copyText } from '../lib/clipboard';
+import {
+  getProjectPrimaryAction,
+  getProjectTone,
+  statusLabel,
+} from '../lib/project';
 
-interface ProjectDetailModalProps {
+type DetailTab = 'flow' | 'benchmarks' | 'deployment';
+
+const TABS: Array<{ id: DetailTab; label: string }> = [
+  { id: 'flow', label: 'System flow' },
+  { id: 'benchmarks', label: 'Benchmarks' },
+  { id: 'deployment', label: 'Deployment' },
+];
+
+const METRIC_ACCENTS = ['bg-vermilion', 'bg-cobalt', 'bg-mustard', 'bg-ink'];
+
+export function ProjectDetailModal({
+  project,
+  onClose,
+}: {
   project: Project | null;
   onClose: () => void;
-}
+}) {
+  const [tab, setTab] = useState<DetailTab>('flow');
+  const [copied, setCopied] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project, onClose }) => {
-  const [copiedClone, setCopiedClone] = useState(false);
-  const [activeTab, setActiveTab] = useState<'architecture' | 'benchmarks' | 'api'>('architecture');
+  const handleClose = () => {
+    setTab('flow');
+    setCopied(false);
+    onClose();
+  };
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    if (!project) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setTab('flow');
+        setCopied(false);
+        onClose();
+      }
     };
-    if (project) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    closeButtonRef.current?.focus();
+
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [project, onClose]);
 
-  if (!project) return null;
+  return createPortal(
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          key="project-details"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6"
+        >
+          <button
+            type="button"
+            aria-label="Close project details"
+            onClick={handleClose}
+            className="absolute inset-0 cursor-default bg-ink/70"
+          />
 
-  const isMobile = project.category === 'mobile';
-  const primaryHref = isMobile && project.releaseUrl ? project.releaseUrl : project.liveDemoUrl;
-  const cloneCommand = `git clone ${project.githubUrl}.git`;
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            initial={{ opacity: 0, y: 22, scale: 0.975 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[22px] border-2 border-ink bg-paper shadow-[5px_5px_0_0_#1B1714] sm:shadow-[8px_8px_0_0_#1B1714]"
+          >
+            <ModalContent
+              project={project}
+              tab={tab}
+              setTab={setTab}
+              copied={copied}
+              setCopied={setCopied}
+              closeButtonRef={closeButtonRef}
+              handleClose={handleClose}
+            />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(cloneCommand);
-    setCopiedClone(true);
-    setTimeout(() => setCopiedClone(false), 2000);
+function ModalContent({
+  project,
+  tab,
+  setTab,
+  copied,
+  setCopied,
+  closeButtonRef,
+  handleClose,
+}: {
+  project: Project;
+  tab: DetailTab;
+  setTab: (tab: DetailTab) => void;
+  copied: boolean;
+  setCopied: (copied: boolean) => void;
+  closeButtonRef: React.RefObject<HTMLButtonElement | null>;
+  handleClose: () => void;
+}) {
+  const tone = getProjectTone(project);
+  const primary = getProjectPrimaryAction(project);
+  const cloneCommand = `git clone ${project.githubUrl.replace(/\.git$/, '')}.git`;
+  const isGithubEndpoint = project.liveDemoUrl.includes('github.com');
+  const metricGrid =
+    project.metrics.length >= 4
+      ? 'grid-cols-2 lg:grid-cols-4'
+      : project.metrics.length === 3
+        ? 'grid-cols-2 sm:grid-cols-3'
+        : 'grid-cols-2';
+
+  const handleCopy = async () => {
+    const ok = await copyText(cloneCommand);
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-4xl bg-[#0c0e14] border border-zinc-800 rounded-xl shadow-2xl overflow-hidden z-10 my-4 sm:my-8 text-left">
-        {/* Top Header Bar */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-zinc-800 bg-[#10121a]">
-          <div className="flex items-center gap-2.5 min-w-0 pr-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
-              {project.title}
-            </h2>
-            <span className="text-xs font-mono text-zinc-400 hidden md:inline-block truncate">
-              {project.subdomain}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors focus:outline-none min-h-[36px] min-w-[36px] flex items-center justify-center"
-            aria-label="Close modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <>
+      <div className="on-dark relative shrink-0 border-b-2 border-ink bg-ink px-5 pb-5 pt-5 text-paper sm:px-7 sm:pb-6 sm:pt-6">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-12 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/75">
+          <span>Project dossier</span>
+          <span aria-hidden="true">·</span>
+          <span>{project.categoryLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span>{statusLabel(project.status)}</span>
+          {project.releaseVersion && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{project.releaseVersion}</span>
+            </>
+          )}
         </div>
 
-        {/* Modal Body */}
-        <div className="p-4 sm:p-6 md:p-8 space-y-6 max-h-[75vh] overflow-y-auto">
-          {/* Main Hero Summary */}
-          <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400 mb-2">
-              <span className="text-zinc-200 font-semibold">{project.categoryLabel}</span>
-              <span aria-hidden="true" className="text-zinc-600">·</span>
-              <span>Status: {project.status.toUpperCase()}</span>
-              {project.releaseVersion && (
-                <>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-emerald-400 font-mono">{project.releaseVersion}</span>
-                </>
+        <h2
+          id="project-modal-title"
+          className="mt-2 break-words pr-10 font-display text-[clamp(2.2rem,6vw,3.6rem)] leading-[0.92] tracking-[-0.03em] text-paper"
+        >
+          {project.title}
+        </h2>
+
+        <p className="mt-2 inline-flex max-w-full items-center gap-2 break-all font-mono text-[10px] uppercase tracking-[0.1em] text-mustard sm:text-[11px]">
+          {project.category === 'mobile' ? (
+            <Package size={14} aria-hidden="true" />
+          ) : (
+            <Globe size={14} aria-hidden="true" />
+          )}
+          {project.subdomain}
+        </p>
+
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={handleClose}
+          aria-label="Close project details"
+          className="btn-icon absolute right-4 top-4"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6">
+        <p className="text-pretty text-lg font-bold leading-snug sm:text-xl">
+          {project.tagline}
+        </p>
+        <p className="mt-3 text-pretty text-[15px] leading-relaxed text-ink-soft sm:text-base">
+          {project.description}
+        </p>
+
+        <div className="mt-5 rounded-[16px] border-2 border-ink bg-paper-deep p-4 shadow-[3px_3px_0_0_#1B1714]">
+          <h3 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+            What it fixes
+          </h3>
+          <p className="mt-1.5 text-sm leading-relaxed sm:text-[15px]">
+            {project.problemSolved}
+          </p>
+        </div>
+
+        <div className={`mt-6 grid gap-3 ${metricGrid}`}>
+          {project.metrics.map((metric, index) => (
+            <div
+              key={metric.label}
+              className="min-w-0 rounded-[14px] border-2 border-ink bg-paper p-3"
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-1.5 w-8 rounded-full ${
+                  METRIC_ACCENTS[index % METRIC_ACCENTS.length]
+                }`}
+              />
+              <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-ink-soft">
+                {metric.label}
+              </p>
+              <p className="mt-1 break-words font-display text-xl leading-tight sm:text-2xl">
+                {metric.value}
+              </p>
+              {metric.detail && (
+                <p className="mt-1 text-xs leading-snug text-ink-soft">
+                  {metric.detail}
+                </p>
               )}
             </div>
-            <p className="text-lg sm:text-xl font-semibold text-white tracking-tight leading-snug">
-              {project.tagline}
-            </p>
-            <p className="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed">
-              {project.description}
-            </p>
-          </div>
+          ))}
+        </div>
 
-          {/* Key Metrics Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            {project.metrics.map((metric, idx) => (
-              <div
-                key={idx}
-                className="p-3.5 sm:p-4 rounded-xl bg-zinc-900/60 border border-zinc-800"
+        <div className="mt-6">
+          <h3 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+            Stack
+          </h3>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {project.techStack.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full border border-ink bg-paper-deep px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.04em]"
               >
-                <div className="text-xs text-zinc-400">{metric.label}</div>
-                <div className="text-xl sm:text-2xl font-bold font-mono text-white mt-1 tabular-nums">
-                  {metric.value}
-                </div>
-                {metric.detail && (
-                  <div className="text-[11px] text-zinc-500 mt-0.5">{metric.detail}</div>
-                )}
-              </div>
+                {tech}
+              </span>
             ))}
           </div>
-
-          {/* Quick Clone Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-lg bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-300 gap-2">
-            <span className="truncate pr-2">
-              <span className="text-zinc-500 select-none">$ </span>
-              {cloneCommand}
-            </span>
-            <button
-              type="button"
-              onClick={copyToClipboard}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-xs transition-colors shrink-0 min-h-[32px]"
-            >
-              {copiedClone ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Technical Section Tabs (Touch-friendly on mobile) */}
-          <div className="border-b border-zinc-800 flex items-center gap-2 sm:gap-4 overflow-x-auto">
-            <button
-              type="button"
-              onClick={() => setActiveTab('architecture')}
-              className={`pb-2.5 text-xs font-semibold tracking-wider transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap min-h-[36px] ${
-                activeTab === 'architecture'
-                  ? 'border-white text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
-              }`}
-            >
-              <Cpu className="w-3.5 h-3.5" />
-              SYSTEM FLOW
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('benchmarks')}
-              className={`pb-2.5 text-xs font-semibold tracking-wider transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap min-h-[36px] ${
-                activeTab === 'benchmarks'
-                  ? 'border-white text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
-              }`}
-            >
-              <Activity className="w-3.5 h-3.5" />
-              BENCHMARKS
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('api')}
-              className={`pb-2.5 text-xs font-semibold tracking-wider transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap min-h-[36px] ${
-                activeTab === 'api'
-                  ? 'border-white text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
-              }`}
-            >
-              <Server className="w-3.5 h-3.5" />
-              DEPLOYMENT
-            </button>
-          </div>
-
-          {/* Tab 1: Architecture Pipeline */}
-          {activeTab === 'architecture' && (
-            <div className="space-y-4">
-              <div className="p-3.5 sm:p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                <span className="font-semibold text-white">Overview: </span>
-                {project.architectureDetails.overview}
-              </div>
-
-              {/* Flow Steps Diagram */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400">
-                  Data Pipeline & Processing Stages:
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {project.architectureDetails.flow.map((step, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 sm:p-4 rounded-xl bg-zinc-900/40 border border-zinc-800"
-                    >
-                      <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="font-mono text-zinc-300 font-semibold">
-                          Stage {idx + 1}
-                        </span>
-                        <span className="font-mono text-zinc-500 text-[11px]">
-                          {step.tech}
-                        </span>
-                      </div>
-                      <h5 className="text-xs sm:text-sm font-semibold text-white mb-1">
-                        {step.title}
-                      </h5>
-                      <p className="text-xs text-zinc-400 leading-relaxed">
-                        {step.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Tab 2: Concurrency & Benchmarks */}
-          {activeTab === 'benchmarks' && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800 space-y-1.5">
-                <div className="flex items-center gap-2 text-zinc-300 font-mono text-xs">
-                  <Zap className="w-4 h-4 text-emerald-400" />
-                  <span>CONCURRENCY MODEL</span>
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                  {project.architectureDetails.concurrencyModel}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800 space-y-1.5">
-                <div className="flex items-center gap-2 text-zinc-300 font-mono text-xs">
-                  <Activity className="w-4 h-4 text-emerald-400" />
-                  <span>BENCHMARK THROUGHPUT</span>
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-mono">
-                  {project.architectureDetails.throughputBenchmark}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-850">
-                <div className="text-xs font-mono text-zinc-400 mb-1">
-                  PROBLEM SOLVED:
-                </div>
-                <p className="text-xs text-zinc-300 leading-relaxed">
-                  {project.problemSolved}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Tab 3: Deployment & Stack */}
-          {activeTab === 'api' && (
-            <div className="space-y-4">
-              <div>
-                <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2.5">
-                  Technologies Utilized:
-                </h4>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.techStack.map((tech, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded-md text-xs font-mono text-zinc-200"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800 space-y-1.5">
-                <div className="text-xs font-mono text-zinc-400">
-                  {isMobile ? 'ANDROID PACKAGE & DISTRIBUTION' : 'DNS ROUTING & SUBDOMAIN'}
-                </div>
-                <div className="text-xs sm:text-sm font-mono text-zinc-200 font-medium">
-                  {isMobile ? project.subdomain : `https://${project.subdomain}`}
-                </div>
-                <p className="text-xs text-zinc-400">
-                  {isMobile
-                    ? 'Signed release APK hosted on Leo Labs for direct download. Also submitted to F-Droid for review.'
-                    : 'Edge deployment with automatic failover and TLS 1.3 termination.'}
-                </p>
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Modal Footer Actions */}
-        <div className="px-4 sm:px-6 py-3.5 bg-[#10121a] border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg border border-zinc-800 transition-colors min-h-[38px]"
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>Source Code</span>
-            </a>
-
-            {project.hasDownloadRelease && project.releaseUrl && !isMobile && (
-              <a
-                href={project.releaseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg border border-zinc-800 transition-colors min-h-[38px]"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download {project.releaseVersion}</span>
-              </a>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
+        <div className="mt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+              Clone / source
+            </h3>
             <button
               type="button"
-              onClick={onClose}
-              className="px-3.5 py-2 text-xs font-medium text-zinc-400 hover:text-white transition-colors min-h-[38px]"
+              onClick={handleCopy}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.09em] shadow-[2px_2px_0_0_#1B1714] transition-colors hover:bg-mustard"
             >
-              Close
+              {copied ? (
+                <Check size={14} aria-hidden="true" />
+              ) : (
+                <Copy size={14} aria-hidden="true" />
+              )}
+              {copied ? 'Copied' : 'Copy command'}
             </button>
-            <a
-              href={primaryHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-zinc-950 bg-white hover:bg-zinc-200 rounded-lg transition-colors min-h-[38px]"
-            >
-              {isMobile ? <Download className="w-3.5 h-3.5" /> : null}
-              <span>{isMobile ? `Download ${project.releaseVersion || 'APK'}` : 'Launch Live App'}</span>
-              {isMobile ? null : <ExternalLink className="w-3.5 h-3.5" />}
-            </a>
+          </div>
+          <code className="mt-2 block whitespace-pre-wrap break-all rounded-[12px] border-2 border-ink bg-ink p-3.5 font-mono text-[11px] leading-relaxed text-paper sm:text-xs">
+            {cloneCommand}
+          </code>
+        </div>
+
+        <div className="mt-7">
+          <div
+            role="tablist"
+            aria-label="Project dossier details"
+            className="flex flex-wrap gap-2 border-b-2 border-ink pb-3"
+          >
+            {TABS.map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  id={`project-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={`project-panel-${item.id}`}
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex min-h-[44px] items-center rounded-full border-2 border-ink px-3.5 font-mono text-[10px] font-medium uppercase tracking-[0.09em] transition-colors ${
+                    active
+                      ? 'bg-ink text-paper'
+                      : 'bg-paper text-ink hover:bg-mustard'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            id={`project-panel-${tab}`}
+            role="tabpanel"
+            aria-labelledby={`project-tab-${tab}`}
+            className="pt-5"
+          >
+            {tab === 'flow' && <FlowPanel project={project} />}
+            {tab === 'benchmarks' && <BenchmarksPanel project={project} />}
+            {tab === 'deployment' && (
+              <DeploymentPanel
+                project={project}
+                isGithubEndpoint={isGithubEndpoint}
+              />
+            )}
           </div>
         </div>
       </div>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5 border-t-2 border-ink bg-paper px-4 py-4 sm:px-6">
+        <a
+          href={primary.href}
+          {...(primary.isDownload ? { download: '' } : {})}
+          {...(primary.isExternal
+            ? { target: '_blank', rel: 'noreferrer' }
+            : {})}
+          className={`btn-print w-full sm:w-auto ${tone.button}`}
+        >
+          {primary.isDownload ? (
+            <Download size={15} strokeWidth={2.4} aria-hidden="true" />
+          ) : (
+            <ArrowUpRight size={15} strokeWidth={2.4} aria-hidden="true" />
+          )}
+          {primary.label}
+        </a>
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="btn-print flex-1 bg-paper text-ink sm:flex-none"
+        >
+          <Github size={15} aria-hidden="true" />
+          Source code
+        </a>
+        <button
+          type="button"
+          onClick={handleClose}
+          className="btn-print flex-1 bg-paper text-ink sm:ml-auto sm:flex-none"
+        >
+          Close
+        </button>
+      </div>
+    </>
+  );
+}
+
+function FlowPanel({ project }: { project: Project }) {
+  return (
+    <div>
+      <p className="text-sm leading-relaxed text-ink-soft sm:text-[15px]">
+        {project.architectureDetails.overview}
+      </p>
+      <ol className="mt-4 space-y-3">
+        {project.architectureDetails.flow.map((step, index) => (
+          <li
+            key={step.title}
+            className="flex gap-3 rounded-[16px] border-2 border-ink bg-paper p-4"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mustard font-mono text-[11px] font-medium">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <div className="min-w-0">
+              <h4 className="font-display text-xl leading-tight">
+                {step.title}
+              </h4>
+              <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                {step.description}
+              </p>
+              <p className="mt-2 inline-block break-words rounded-full border border-ink bg-paper-deep px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.05em]">
+                {step.tech}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   );
-};
+}
+
+function BenchmarksPanel({ project }: { project: Project }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="min-w-0 rounded-[16px] border-2 border-ink bg-paper p-4">
+        <h4 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+          Concurrency model
+        </h4>
+        <p className="mt-2 text-sm leading-relaxed">
+          {project.architectureDetails.concurrencyModel}
+        </p>
+      </div>
+      <div className="min-w-0 rounded-[16px] border-2 border-ink bg-paper-deep p-4 shadow-[3px_3px_0_0_#1B1714]">
+        <h4 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+          Proof / benchmark
+        </h4>
+        <p className="mt-2 text-sm leading-relaxed">
+          {project.architectureDetails.throughputBenchmark}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function DeploymentPanel({
+  project,
+  isGithubEndpoint,
+}: {
+  project: Project;
+  isGithubEndpoint: boolean;
+}) {
+  const endpointLabel =
+    project.category === 'mobile'
+      ? 'Android package'
+      : isGithubEndpoint
+        ? 'Repository'
+        : 'Live endpoint';
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="min-w-0 rounded-[16px] border-2 border-ink bg-paper p-4">
+        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+          {endpointLabel}
+        </p>
+        <p className="mt-2 break-all font-mono text-xs leading-relaxed">
+          {project.subdomain}
+        </p>
+      </div>
+
+      <div className="min-w-0 rounded-[16px] border-2 border-ink bg-paper p-4">
+        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+          {isGithubEndpoint ? 'Source link' : 'Shareable link'}
+        </p>
+        <a
+          href={project.liveDemoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 break-all font-mono text-xs underline decoration-2 underline-offset-4 hover:text-cobalt"
+        >
+          {project.liveDemoUrl}
+          <ArrowUpRight size={14} aria-hidden="true" className="shrink-0" />
+        </a>
+      </div>
+
+      {project.category === 'mobile' && (
+        <div className="rounded-[16px] border-2 border-ink bg-mustard p-4 sm:col-span-2">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em]">
+            Distribution
+          </p>
+          <p className="mt-2 text-sm leading-relaxed">
+            Signed release APK, {project.releaseVersion ?? 'latest version'}.
+            Android 10+ (API 29–36). Local-only: no internet permission and no
+            trackers.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

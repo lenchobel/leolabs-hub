@@ -1,181 +1,180 @@
-import React, { useState, useEffect } from 'react';
-import { Terminal, Github, Menu, X, ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUpRight, Github, Menu, X } from 'lucide-react';
 
-interface NavbarProps {
-  onOpenTerminal?: () => void;
-}
+const NAV_LINKS = [
+  { label: 'Apps', href: '#applications', index: '01' },
+  { label: 'Stack', href: '#stack', index: '02' },
+  { label: 'Terminal', href: '#terminal', index: '03' },
+  { label: 'About', href: '#about', index: '04' },
+  { label: 'Contact', href: '#contact', index: '05' },
+];
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenTerminal }) => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    if (!menuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
-        scrolled
-          ? 'bg-[#090a0d]/95 backdrop-blur-md border-b border-zinc-800 shadow-md shadow-black/40'
-          : 'bg-[#090a0d]/60 backdrop-blur-sm border-b border-zinc-850/50'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-18 sm:h-20 flex items-center justify-between gap-6 sm:gap-10">
-        {/* Brand wordmark - spacious, clean, uncongested */}
-        <a
-          href="#"
-          className="group flex items-center gap-3.5 py-1.5 text-white hover:text-zinc-200 transition-colors shrink-0"
-        >
-          <span
-            className="font-bold text-xl sm:text-2xl tracking-tight"
-            style={{ fontFamily: 'var(--font-display, sans-serif)' }}
-          >
-            Leo Labs
-          </span>
-          <span className="text-xs font-mono text-zinc-400 border-l border-zinc-800/80 pl-3.5 hidden sm:inline-block tracking-wide">
-            leolabs.com.et
-          </span>
-        </a>
-
-        {/* Desktop & Tablet Navigation */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-xs sm:text-sm font-medium text-zinc-400">
+    <>
+      <header className="sticky top-0 z-[80] border-b-2 border-ink bg-paper">
+        <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <a
-            href="#applications"
-            className="hover:text-white transition-colors"
+            href="#top"
+            aria-label="Leo Labs home"
+            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full"
+            onClick={closeMenu}
           >
-            Applications
-          </a>
-          <a
-            href="#architecture"
-            className="hover:text-white transition-colors"
-          >
-            Architecture
-          </a>
-          <a
-            href="#terminal"
-            onClick={(e) => {
-              if (onOpenTerminal) {
-                onOpenTerminal();
-              }
-            }}
-            className="hover:text-white transition-colors flex items-center gap-1.5"
-          >
-            <Terminal className="w-3.5 h-3.5 text-zinc-400" />
-            CLI
-          </a>
-          <a
-            href="#about"
-            className="hover:text-white transition-colors"
-          >
-            About
-          </a>
-          <a
-            href="#contact"
-            className="hover:text-white transition-colors"
-          >
-            Contact
-          </a>
-        </nav>
-
-        {/* Action Buttons */}
-        <div className="hidden sm:flex items-center gap-3 shrink-0">
-          <a
-            href="https://github.com/lenchobel"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-md border border-zinc-800 transition-colors"
-          >
-            <Github className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">GitHub</span>
-            <ArrowUpRight className="w-3 h-3 text-zinc-500" />
-          </a>
-          <a
-            href="#contact"
-            className="inline-flex items-center px-4 py-2 text-xs font-semibold text-zinc-950 bg-white hover:bg-zinc-200 rounded-md transition-colors"
-          >
-            Get in Touch
-          </a>
-        </div>
-
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-zinc-400 hover:text-white focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center"
-          aria-label="Toggle navigation menu"
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {/* Mobile Drawer (Touch-friendly 44px min items) */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0c0e14] border-b border-zinc-800 px-4 pt-3 pb-6 space-y-1">
-          <a
-            href="#applications"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-zinc-300 hover:text-white py-2.5 px-2 rounded-lg hover:bg-zinc-900 transition-colors"
-          >
-            Applications
-          </a>
-          <a
-            href="#architecture"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-zinc-300 hover:text-white py-2.5 px-2 rounded-lg hover:bg-zinc-900 transition-colors"
-          >
-            Architecture
-          </a>
-          <a
-            href="#terminal"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              if (onOpenTerminal) onOpenTerminal();
-            }}
-            className="block text-sm font-medium text-zinc-300 hover:text-white py-2.5 px-2 rounded-lg hover:bg-zinc-900 transition-colors flex items-center gap-2"
-          >
-            <Terminal className="w-4 h-4 text-zinc-400" />
-            CLI Terminal
-          </a>
-          <a
-            href="#about"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-zinc-300 hover:text-white py-2.5 px-2 rounded-lg hover:bg-zinc-900 transition-colors"
-          >
-            About
-          </a>
-          <a
-            href="#contact"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-zinc-300 hover:text-white py-2.5 px-2 rounded-lg hover:bg-zinc-900 transition-colors"
-          >
-            Contact
+            <img
+              src="/icons/icon.svg"
+              alt=""
+              className="h-9 w-9 rounded-[10px]"
+            />
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-[1.45rem] leading-none tracking-[-0.02em]">
+                Leo Labs
+              </span>
+              <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-soft">
+                leolabs.com.et
+              </span>
+            </span>
           </a>
 
-          <div className="pt-3 border-t border-zinc-800 flex items-center gap-3">
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-0.5 md:flex"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-[44px] items-center rounded-full px-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors hover:bg-mustard"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
             <a
               href="https://github.com/lenchobel"
               target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] text-xs font-medium text-zinc-300 bg-zinc-900 rounded-lg border border-zinc-800"
+              rel="noreferrer"
+              aria-label="Leo on GitHub"
+              className="btn-icon hidden lg:inline-flex"
             >
-              <Github className="w-4 h-4" />
-              <span>GitHub</span>
+              <Github size={17} aria-hidden="true" />
             </a>
             <a
               href="#contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 inline-flex items-center justify-center px-3 py-2.5 min-h-[44px] text-xs font-semibold text-zinc-950 bg-white rounded-lg"
+              className="btn-print hidden bg-vermilion-deep text-paper sm:inline-flex"
             >
-              Get in Touch
+              Get in touch
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a>
+            <button
+              type="button"
+              className="btn-icon md:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? (
+                <X size={19} aria-hidden="true" />
+              ) : (
+                <Menu size={19} aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
-      )}
-    </header>
+      </header>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.button
+              type="button"
+              aria-label="Close menu"
+              className="fixed inset-0 z-[60] cursor-default bg-ink/60 md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={closeMenu}
+            />
+
+            <motion.div
+              id="mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site menu"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-x-3 top-[76px] z-[70] max-h-[calc(100dvh-92px)] overflow-y-auto overscroll-contain rounded-[22px] border-2 border-ink bg-paper p-4 shadow-[6px_6px_0_0_#1B1714] md:hidden"
+            >
+              <nav aria-label="Mobile navigation" className="flex flex-col">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMenu}
+                    className="flex min-h-[58px] items-center justify-between gap-3 border-b-2 border-ink py-3 font-display text-[1.65rem] leading-none transition-colors last:border-b-0 hover:text-cobalt"
+                  >
+                    <span>{link.label}</span>
+                    <span className="font-mono text-[10px] tracking-[0.14em] text-ink-soft">
+                      {link.index}
+                    </span>
+                  </a>
+                ))}
+              </nav>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="#contact"
+                  onClick={closeMenu}
+                  className="btn-print flex-1 bg-vermilion-deep text-paper"
+                >
+                  Start a conversation
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <a
+                  href="https://github.com/lenchobel"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Leo on GitHub"
+                  className="btn-icon"
+                >
+                  <Github size={18} aria-hidden="true" />
+                </a>
+              </div>
+
+              <p className="mt-3.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.13em] text-ink-soft">
+                Addis Ababa · UTC+3 · Remote friendly
+              </p>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
-};
+}

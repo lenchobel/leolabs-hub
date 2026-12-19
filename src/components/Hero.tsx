@@ -1,156 +1,154 @@
-import React from 'react';
-import { ArrowDown, Github, Terminal, ArrowUpRight, Cpu, Layers, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Download,
+  Terminal,
+} from 'lucide-react';
+import { RegMark, Reveal, Ticker } from './PrintKit';
+import { SignalOrb } from './SignalOrb';
 
-interface HeroProps {
-  onOpenTerminal?: () => void;
-}
+const TICKER_ITEMS = [
+  'BeatVeil · Android 10+ · v1.0.2',
+  'Local-only ad muting',
+  'RegDigest · Search + alerts',
+  'FastAPI · pgvector · Postgres',
+  'Built in Addis Ababa',
+];
 
-export const Hero: React.FC<HeroProps> = ({ onOpenTerminal }) => {
+export function Hero({ onOpenTerminal }: { onOpenTerminal: () => void }) {
   return (
-    <section className="relative pt-24 pb-12 sm:pt-32 sm:pb-20 md:pt-36 md:pb-24 border-b border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Availability Badge - Crisp, Authentic Status Indicator */}
-        <div className="flex items-center mb-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] sm:text-xs font-mono text-zinc-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span className="truncate">Available for engineering roles & backend architecture</span>
-          </div>
-        </div>
+    <>
+      <section
+        id="top"
+        className="relative overflow-hidden border-b-2 border-ink bg-paper"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 top-24 h-64 w-64 rounded-full border-2 border-cobalt/20 sm:h-80 sm:w-80"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-mustard/35 sm:h-96 sm:w-96"
+        />
 
-        {/* Main Grid: Responsive 1 col on mobile, 1 col on tablet, 12 cols on desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Headline and CTAs */}
-          <div className="lg:col-span-7 xl:col-span-8 space-y-5 sm:space-y-6">
-            <h1
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1] text-balance"
-              style={{ fontFamily: 'var(--font-display, sans-serif)' }}
-            >
-              Architecting High-Throughput Backends & Voice AI Pipelines.
-            </h1>
-
-            <p className="text-sm sm:text-base md:text-lg text-zinc-400 max-w-2xl leading-relaxed">
-              I am <strong className="text-zinc-100 font-semibold">Leo</strong>, systems engineer behind <span className="text-zinc-200 font-mono">leolabs.com.et</span>. Specializing in low-latency bidirectional voice streams, hybrid vector retrieval, distributed jobs, and zero-dependency developer tooling.
-            </p>
-
-            {/* CTAs - Mobile full-width, tablet/desktop inline */}
-            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <a
-                href="#applications"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-zinc-950 bg-white hover:bg-zinc-200 rounded-lg shadow-sm transition-colors duration-150 text-center"
-              >
-                <span>Explore Applications</span>
-                <ArrowDown className="w-4 h-4" />
-              </a>
-
-              <a
-                href="https://github.com/lenchobel"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-zinc-200 hover:text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg border border-zinc-800 transition-colors"
-              >
-                <Github className="w-4 h-4" />
-                <span>GitHub Profile</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500" />
-              </a>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const terminalElem = document.getElementById('terminal');
-                  if (terminalElem) {
-                    terminalElem.scrollIntoView({ behavior: 'smooth' });
-                  }
-                  if (onOpenTerminal) onOpenTerminal();
-                }}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-950 hover:bg-zinc-900 rounded-lg border border-zinc-800 transition-colors"
-              >
-                <Terminal className="w-4 h-4 text-zinc-400" />
-                <span>$ ./launch-cli</span>
-              </button>
-            </div>
-
-            {/* Micro architectural telemetry */}
-            <div className="pt-6 border-t border-zinc-800/80 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 max-w-xl">
-              <div className="p-3 sm:p-0 rounded-lg bg-zinc-900/40 sm:bg-transparent border border-zinc-800/40 sm:border-0">
-                <div className="text-xl sm:text-2xl font-bold font-mono text-white tabular-nums tracking-tight">
-                  &lt; 500ms
-                </div>
-                <div className="text-xs text-zinc-400 mt-0.5">
-                  Voice-to-Voice Latency
-                </div>
-              </div>
-
-              <div className="p-3 sm:p-0 rounded-lg bg-zinc-900/40 sm:bg-transparent border border-zinc-800/40 sm:border-0">
-                <div className="text-xl sm:text-2xl font-bold font-mono text-white tabular-nums tracking-tight">
-                  100K+
-                </div>
-                <div className="text-xs text-zinc-400 mt-0.5">
-                  pgvector Embeddings
-                </div>
-              </div>
-
-              <div className="col-span-2 sm:col-span-1 p-3 sm:p-0 rounded-lg bg-zinc-900/40 sm:bg-transparent border border-zinc-800/40 sm:border-0">
-                <div className="text-xl sm:text-2xl font-bold font-mono text-white tabular-nums tracking-tight">
-                  Reliable
-                </div>
-                <div className="text-xs text-zinc-400 mt-0.5">
-                  Async Job Delivery
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Architectural Profile Card (Clean, Authentic, No fake AI face) */}
-          <div className="lg:col-span-5 xl:col-span-4 w-full">
-            <div className="rounded-xl bg-[#0d0f14] border border-zinc-800 p-5 sm:p-6 shadow-xl">
-              {/* Header with Monogram Identity */}
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-zinc-900 border border-zinc-700/80 flex flex-col items-center justify-center shrink-0 font-mono">
-                  <span className="text-base sm:text-lg font-bold text-white tracking-widest">LEO</span>
-                  <span className="text-[9px] text-zinc-500">LABS</span>
-                </div>
-
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
-                    Leo
-                  </h3>
-                  <p className="text-xs font-mono text-zinc-400 truncate">
-                    Systems & Backend Engineer
-                  </p>
-                  <p className="text-[11px] text-zinc-500 mt-0.5 font-mono">
-                    leolabs.com.et · Remote Worldwide
-                  </p>
-                </div>
-              </div>
-
-              {/* Core engineering focuses */}
-              <div className="mt-5 space-y-2.5 text-xs text-zinc-300 border-t border-zinc-800/80 pt-4 font-mono">
-                <div className="flex items-start gap-2.5">
-                  <Cpu className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                  <span>Streaming Voice Pipelines (FastAPI, WebSockets)</span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <Layers className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                  <span>Hybrid Semantic Vector Search (pgvector, HNSW)</span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
-                  <span>Distributed Schedulers & Zero-Alloc Daemons</span>
-                </div>
-              </div>
-
-              {/* Footer with status */}
-              <div className="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-zinc-500">
-                <span>GATEWAY: LIVE</span>
-                <span className="text-emerald-400 flex items-center gap-1.5 font-mono">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  SYSTEM VERIFIED
+        <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-4 pb-14 pt-9 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12 lg:px-8 lg:pb-20 lg:pt-20">
+          <div className="min-w-0">
+            <Reveal>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-mustard px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] shadow-[2px_2px_0_0_#1B1714] sm:text-[11px]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full border border-ink bg-vermilion"
+                  />
+                  Independent software maker
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft sm:text-[11px]">
+                  Addis Ababa / UTC+3 / Remote
                 </span>
               </div>
-            </div>
+            </Reveal>
+
+            <Reveal delay={0.05}>
+              <h1 className="mt-5 font-display text-[clamp(2.9rem,10.5vw,6.5rem)] leading-[0.88] tracking-[-0.04em] text-ink">
+                Quiet
+                <br />
+                <span className="text-cobalt">software.</span>
+                <br />
+                Sharp tools.
+              </h1>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <p className="mt-6 max-w-[35rem] text-pretty text-base leading-relaxed text-ink-soft sm:text-lg lg:text-xl">
+                I&apos;m Leo, a systems-minded maker in Addis Ababa. I build
+                software that does one job properly:{' '}
+                <strong className="font-bold text-ink">BeatVeil</strong> mutes
+                Android ads only on your phone, with no internet permission.{' '}
+                <strong className="font-bold text-ink">RegDigest</strong> turns
+                Ethiopian regulations into searchable answers. Small surfaces,
+                careful edges, no dark patterns.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.15}>
+              <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-3.5">
+                <a
+                  href="/downloads/beatveil-1.0.2.apk"
+                  download
+                  className="btn-print w-full bg-vermilion-deep text-paper sm:w-auto"
+                >
+                  <Download size={16} strokeWidth={2.4} aria-hidden="true" />
+                  Download BeatVeil v1.0.2
+                </a>
+                <a
+                  href="#applications"
+                  className="btn-print flex-1 bg-paper text-ink sm:flex-none"
+                >
+                  Explore apps
+                  <ArrowDown size={15} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={onOpenTerminal}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] underline decoration-2 underline-offset-4 transition-colors hover:text-cobalt"
+                >
+                  <Terminal size={15} aria-hidden="true" />
+                  Open terminal
+                </button>
+              </div>
+
+              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.11em] text-ink-soft sm:text-[11px]">
+                <span>Android 10+</span>
+                <span aria-hidden="true">·</span>
+                <span>MIT license</span>
+                <span aria-hidden="true">·</span>
+                <span>No internet permission</span>
+              </p>
+            </Reveal>
           </div>
+
+          <Reveal delay={0.12} className="relative min-w-0">
+            <div className="relative mx-auto w-full max-w-[500px] lg:max-w-none">
+              <div className="absolute -right-1 -top-3 z-10 rotate-[4deg] rounded-full border-2 border-ink bg-mustard px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.13em] shadow-[3px_3px_0_0_#1B1714] sm:-right-2">
+                Made on-device
+              </div>
+
+              <div className="overflow-hidden rounded-[24px] border-2 border-ink bg-paper shadow-[7px_7px_0_0_#1B1714] sm:shadow-[9px_9px_0_0_#1B1714]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-cobalt px-4 py-3 text-paper">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/85">
+                    Signal / 01
+                  </span>
+                  <span className="rounded-full border border-paper/60 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em]">
+                    BeatVeil
+                  </span>
+                </div>
+
+                <SignalOrb />
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-start justify-between gap-4 px-1">
+                <div className="flex items-start gap-2">
+                  <RegMark className="mt-0.5 h-5 w-5 shrink-0 text-ink-soft" />
+                  <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-ink-soft sm:text-[11px]">
+                    Two-ink print. Local-first apps.
+                    <br />
+                    No feed, no tracking, no noise.
+                  </p>
+                </div>
+                <a
+                  href="#applications"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] underline decoration-2 underline-offset-4 hover:text-cobalt sm:text-[11px]"
+                >
+                  More work below
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </Reveal>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <Ticker items={TICKER_ITEMS} />
+    </>
   );
-};
+}
