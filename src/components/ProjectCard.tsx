@@ -5,6 +5,7 @@ import {
   getProjectTone,
   statusLabel,
 } from '../lib/project';
+import { DownloadBadge } from './DownloadBadge';
 import { ProjectArtwork } from './ProjectArtwork';
 
 export function ProjectCard({
@@ -41,6 +42,12 @@ export function ProjectCard({
             <span className="font-medium text-ink-soft">
               {project.releaseVersion}
             </span>
+          )}
+          {project.downloadStats && (
+            <DownloadBadge
+              repo={project.downloadStats.repo}
+              tag={project.downloadStats.tag}
+            />
           )}
         </div>
 

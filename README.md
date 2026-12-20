@@ -33,10 +33,9 @@ The site uses a warm print-poster language inspired by the BeatVeil Android app:
 .
 ├── index.html              # HTML entry, Google Fonts, print-style metadata
 ├── vite.config.ts          # Vite + Tailwind plugin + PWA manifest
-├── vercel.json             # SPA rewrite and APK download headers
+├── vercel.json             # SPA rewrite, APK redirect, cache/security headers
 ├── package.json
 ├── public/
-│   ├── downloads/          # Signed BeatVeil APK downloads
 │   ├── projects/           # Project banner artwork
 │   └── icons/              # Print-style app icons
 └── src/
@@ -46,6 +45,7 @@ The site uses a warm print-poster language inspired by the BeatVeil Android app:
     ├── types.ts
     ├── lib/
     │   ├── clipboard.ts    # Clipboard copy helper
+    │   ├── downloads.ts    # GitHub release download-count hook and cache
     │   └── project.ts      # Project CTA and tone helpers
     ├── data/
     │   ├── projects.ts     # App entries and architecture notes
@@ -55,6 +55,7 @@ The site uses a warm print-poster language inspired by the BeatVeil Android app:
         ├── Hero.tsx
         ├── SignalOrb.tsx
         ├── PrintKit.tsx
+        ├── DownloadBadge.tsx
         ├── ProjectShowcase.tsx
         ├── ProjectCard.tsx
         ├── ProjectArtwork.tsx
@@ -68,12 +69,13 @@ The site uses a warm print-poster language inspired by the BeatVeil Android app:
 
 ## Downloads
 
-BeatVeil is served from this site:
+BeatVeil is distributed through its GitHub release asset:
 
 - Page: `https://leolabs.com.et/`
-- APK: `https://leolabs.com.et/downloads/beatveil-1.0.2.apk`
+- APK link: `https://leolabs.com.et/downloads/beatveil-1.0.2.apk`
+- Release asset: `https://github.com/lenchobel/QuietBeatWorking/releases/download/v1.0.2/beatveil-1.0.2.apk`
 
-`vercel.json` sets the APK content type and attachment header. The file in `public/downloads/` is the signed release build; do not edit it in place.
+`vercel.json` redirects the site APK path to the GitHub release asset. GitHub counts each asset download. The card and project modal fetch that count from `https://api.github.com/repos/lenchobel/QuietBeatWorking/releases/tags/v1.0.2` and cache it for 5 minutes in `sessionStorage`. Projects show the badge only when they define `downloadStats`; web-only apps do not have a fake download count.
 
 ## Local development
 

@@ -27,6 +27,10 @@ export interface Project {
   hasDownloadRelease: boolean;
   releaseUrl?: string;
   releaseVersion?: string;
+  downloadStats?: {
+    repo: string;
+    tag: string;
+  };
   image?: string | null;
   featured: boolean;
   status: 'production' | 'stable' | 'beta';

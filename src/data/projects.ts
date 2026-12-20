@@ -32,6 +32,10 @@ export const PROJECTS: Project[] = [
     hasDownloadRelease: true,
     releaseUrl: '/downloads/beatveil-1.0.2.apk',
     releaseVersion: 'v1.0.2',
+    downloadStats: {
+      repo: 'lenchobel/QuietBeatWorking',
+      tag: 'v1.0.2'
+    },
     image: '/projects/beatveil/banner.png',
     featured: true,
     status: 'stable',

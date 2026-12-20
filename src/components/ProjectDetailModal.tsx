@@ -18,6 +18,7 @@ import {
   getProjectTone,
   statusLabel,
 } from '../lib/project';
+import { DownloadBadge } from './DownloadBadge';
 
 type DetailTab = 'flow' | 'benchmarks' | 'deployment';
 
@@ -163,6 +164,13 @@ function ModalContent({
               <span aria-hidden="true">·</span>
               <span>{project.releaseVersion}</span>
             </>
+          )}
+          {project.downloadStats && (
+            <DownloadBadge
+              repo={project.downloadStats.repo}
+              tag={project.downloadStats.tag}
+              variant="dark"
+            />
           )}
         </div>
 
