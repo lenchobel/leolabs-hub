@@ -33,12 +33,12 @@ export function useReleaseDownloads(repo?: string, tag?: string): number | null 
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!repo || !tag) {
+    if (!repo) {
       setCount(null);
       return;
     }
 
-    const cacheKey = `leolabs:downloads:${repo}@${tag}`;
+    const cacheKey = `leolabs:downloads:${repo}:all`;
     const cached = readCachedCount(cacheKey);
     if (cached) setCount(cached.count);
     if (cached && Date.now() - cached.storedAt < CACHE_TTL_MS) return;
@@ -49,7 +49,7 @@ export function useReleaseDownloads(repo?: string, tag?: string): number | null 
     async function load() {
       try {
         const response = await fetch(
-          `https://api.github.com/repos/${repo}/releases/tags/${tag}`,
+          `https://api.github.com/repos/${repo}/releases?per_page=100`,
           {
             headers: { Accept: 'application/vnd.github+json' },
             signal: controller.signal,
@@ -57,11 +57,16 @@ export function useReleaseDownloads(repo?: string, tag?: string): number | null 
         );
         if (!response.ok) return;
 
-        const release = (await response.json()) as {
+        const releases = (await response.json()) as Array<{
           assets?: Array<{ download_count?: number }>;
-        };
-        const total = (release.assets ?? []).reduce(
-          (sum, asset) => sum + (asset.download_count ?? 0),
+        }>;
+        const total = releases.reduce(
+          (repoSum, release) =>
+            repoSum +
+            (release.assets ?? []).reduce(
+              (sum, asset) => sum + (asset.download_count ?? 0),
+              0,
+            ),
           0,
         );
 

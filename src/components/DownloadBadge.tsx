@@ -22,7 +22,7 @@ export function DownloadBadge({
 
   return (
     <span
-      title="Downloads from the GitHub release"
+      title="Total downloads across GitHub releases"
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] sm:text-[10px] ${styles} ${className}`}
     >
       <Download size={11} strokeWidth={2.4} aria-hidden="true" />

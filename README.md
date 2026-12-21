@@ -75,7 +75,7 @@ BeatVeil is distributed through its GitHub release asset:
 - APK link: `https://leolabs.com.et/downloads/beatveil-1.0.3.apk`
 - Release asset: `https://github.com/lenchobel/QuietBeatWorking/releases/download/v1.0.3/beatveil-1.0.3.apk`
 
-`vercel.json` redirects the site APK path to the GitHub release asset. GitHub counts each asset download. The card and project modal fetch that count from `https://api.github.com/repos/lenchobel/QuietBeatWorking/releases/tags/v1.0.3` and cache it for 5 minutes in `sessionStorage`. Projects show the badge only when they define `downloadStats`; web-only apps do not have a fake download count.
+`vercel.json` redirects the site APK path to the GitHub release asset. GitHub counts each asset download. The card and project modal sum download counts across `https://api.github.com/repos/lenchobel/QuietBeatWorking/releases` and cache the total for 5 minutes in `sessionStorage`. Projects show the badge only when they define `downloadStats`; web-only apps do not have a fake download count.
 
 ## Local development
 
