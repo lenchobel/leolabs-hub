@@ -22,7 +22,7 @@ function BeatVeilArtwork() {
       <div className="pointer-events-none absolute -bottom-20 -left-14 h-48 w-48 rounded-full bg-vermilion/85 mix-blend-multiply" />
 
       <div className="relative flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-paper/85 sm:text-[10px]">
-        <span>Android / v1.0.2</span>
+        <span>Android / v1.0.3</span>
         <span className="rounded-full border border-paper/60 px-2.5 py-1">
           No internet
         </span>

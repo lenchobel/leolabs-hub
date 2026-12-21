@@ -27,22 +27,22 @@ export const PROJECTS: Project[] = [
       'MIT'
     ],
     subdomain: 'io.github.lenchobel.beatveil',
-    liveDemoUrl: '/downloads/beatveil-1.0.2.apk',
+    liveDemoUrl: '/downloads/beatveil-1.0.3.apk',
     githubUrl: 'https://github.com/lenchobel/QuietBeatWorking',
     hasDownloadRelease: true,
-    releaseUrl: '/downloads/beatveil-1.0.2.apk',
-    releaseVersion: 'v1.0.2',
+    releaseUrl: '/downloads/beatveil-1.0.3.apk',
+    releaseVersion: 'v1.0.3',
     downloadStats: {
       repo: 'lenchobel/QuietBeatWorking',
-      tag: 'v1.0.2'
+      tag: 'v1.0.3'
     },
     image: '/projects/beatveil/banner.png',
     featured: true,
     status: 'stable',
     metrics: [
       { label: 'Network', value: '0 permissions', detail: 'No internet access' },
-      { label: 'Tests', value: '54/54', detail: 'Unit tests passing' },
-      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.2' }
+      { label: 'Tests', value: '58/58', detail: 'Unit tests passing' },
+      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.3' }
     ],
     architectureDetails: {
       overview:
@@ -72,7 +72,7 @@ export const PROJECTS: Project[] = [
       concurrencyModel:
         'Single-process Android app. Media-session callbacks and scheduled checks run on the main thread through HandlerScheduler. Settings, stats, and debug logs stay in local SharedPreferences.',
       throughputBenchmark:
-        '54 unit tests pass. Verified on a Samsung SM-M236L (Android 14) for mute/restore, pause handling, cast guard, Zero-leak timing, and lookalike-song false-positive guard. Release APK is signed and tested against the same app package.'
+        '58 unit tests pass. Verified on a Samsung SM-M236L (Android 14) for mute/restore, pause handling, cast guard, Zero-leak timing, and lookalike-song false-positive guard. Release APK is signed and tested against the same app package.'
     }
   },
   {

@@ -8,7 +8,7 @@ import { RegMark, Reveal, Ticker } from './PrintKit';
 import { SignalOrb } from './SignalOrb';
 
 const TICKER_ITEMS = [
-  'BeatVeil · Android 10+ · v1.0.2',
+  'BeatVeil · Android 10+ · v1.0.3',
   'Local-only ad muting',
   'RegDigest · Search + alerts',
   'FastAPI · pgvector · Postgres',
@@ -73,12 +73,12 @@ export function Hero({ onOpenTerminal }: { onOpenTerminal: () => void }) {
             <Reveal delay={0.15}>
               <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-3.5">
                 <a
-                  href="/downloads/beatveil-1.0.2.apk"
+                  href="/downloads/beatveil-1.0.3.apk"
                   download
                   className="btn-print w-full bg-vermilion-deep text-paper sm:w-auto"
                 >
                   <Download size={16} strokeWidth={2.4} aria-hidden="true" />
-                  Download BeatVeil v1.0.2
+                  Download BeatVeil v1.0.3
                 </a>
                 <a
                   href="#applications"
