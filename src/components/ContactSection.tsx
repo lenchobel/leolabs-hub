@@ -71,6 +71,16 @@ export function ContactSection() {
                 Android tool, or want a second pair of eyes on an
                 architecture, email is the best way to reach me.
               </p>
+              <div className="mt-5 border-l-4 border-cobalt pl-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-cobalt">
+                  Leo Labs Telegram channel
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                  A little corner of the internet for people who like making
+                  things: new ideas, experiments, lessons, and whatever
+                  interesting stuff happens along the way.
+                </p>
+              </div>
             </Reveal>
 
             <Reveal delay={0.06}>
@@ -123,6 +133,18 @@ export function ContactSection() {
                   <span className="inline-flex items-center gap-2 text-sm font-bold">
                     <Linkedin className="h-4 w-4" aria-hidden="true" />
                     LinkedIn
+                  </span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://t.me/Leolabscom"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[52px] items-center justify-between gap-3 border-2 border-ink bg-cobalt px-4 py-3 text-paper transition-colors hover:bg-mustard hover:text-ink sm:col-span-2"
+                >
+                  <span className="inline-flex items-center gap-2 text-sm font-bold">
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    Join the Telegram channel
                   </span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>

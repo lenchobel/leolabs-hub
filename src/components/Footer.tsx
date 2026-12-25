@@ -1,4 +1,4 @@
-import { ArrowUp, Github, Linkedin } from 'lucide-react';
+import { ArrowUp, Github, Linkedin, Send } from 'lucide-react';
 
 const FOOTER_LINKS = [
   { label: 'Apps', href: '#applications' },
@@ -46,6 +46,15 @@ export function Footer() {
             >
               <Linkedin className="h-4 w-4" aria-hidden="true" />
               LinkedIn
+            </a>
+            <a
+              href="https://t.me/Leolabscom"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-paper/35 px-3.5 font-mono text-[11px] uppercase tracking-[0.09em] transition-colors hover:border-mustard hover:bg-mustard hover:text-ink"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+              Telegram
             </a>
           </div>
         </div>
