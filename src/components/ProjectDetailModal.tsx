@@ -19,6 +19,7 @@ import {
   statusLabel,
 } from '../lib/project';
 import { DownloadBadge } from './DownloadBadge';
+import { ScreenshotGallery } from './ScreenshotGallery';
 
 type DetailTab = 'flow' | 'benchmarks' | 'deployment';
 
@@ -54,7 +55,7 @@ export function ProjectDetailModal({
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         setTab('flow');
         setCopied(false);
         onClose();
@@ -208,6 +209,10 @@ function ModalContent({
         <p className="mt-3 text-pretty text-[15px] leading-relaxed text-ink-soft sm:text-base">
           {project.description}
         </p>
+
+        <div className="mt-6">
+          <ScreenshotGallery screenshots={project.screenshots} />
+        </div>
 
         <div className="mt-5 rounded-[16px] border-2 border-ink bg-paper-deep p-4 shadow-[3px_3px_0_0_#1B1714]">
           <h3 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">

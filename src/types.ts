@@ -12,6 +12,12 @@ export interface ArchitectureStep {
   tech: string;
 }
 
+export interface ProjectScreenshot {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -32,6 +38,7 @@ export interface Project {
     tag: string;
   };
   image?: string | null;
+  screenshots?: ProjectScreenshot[];
   featured: boolean;
   status: 'production' | 'stable' | 'beta';
   metrics: ProjectMetric[];

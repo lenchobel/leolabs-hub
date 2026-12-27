@@ -37,6 +37,28 @@ export const PROJECTS: Project[] = [
       tag: 'v1.0.3'
     },
     image: '/projects/beatveil/banner.png',
+    screenshots: [
+      {
+        src: '/projects/beatveil/screens/home.webp',
+        alt: 'BeatVeil home screen showing quiet control and playback status',
+        caption: 'Home'
+      },
+      {
+        src: '/projects/beatveil/screens/apps.webp',
+        alt: 'BeatVeil Apps screen listing watched music apps and app rules',
+        caption: 'Apps'
+      },
+      {
+        src: '/projects/beatveil/screens/settings.webp',
+        alt: 'BeatVeil Settings screen showing Zero-leak mode and timing controls',
+        caption: 'Settings'
+      },
+      {
+        src: '/projects/beatveil/screens/setup.webp',
+        alt: 'BeatVeil Setup screen showing the three-step notification access flow',
+        caption: 'Setup'
+      }
+    ],
     featured: true,
     status: 'stable',
     metrics: [
