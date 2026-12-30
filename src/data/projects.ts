@@ -14,7 +14,7 @@ export const PROJECTS: Project[] = [
     category: 'mobile',
     categoryLabel: 'Android App',
     description:
-      'BeatVeil watches supported Android music apps, detects ads from Android media-session metadata, and temporarily mutes media volume until the ad ends. Version 1.0.4 adds optional Spotify ad skipping through Spotify\'s own controls, with Shizuku as an optional backup, plus a clearer Setup checklist and in-app Guide. It runs fully on-device with no internet permission, no ads, and no tracking. A built-in Test Lab checks detection, pause restore, casting guard, and Silence between songs timing.',
+      'BeatVeil watches supported Android music apps, detects ads from Android media-session metadata, and temporarily mutes media volume until the ad ends. BeatVeil 1.0.5 adds optional Spotify ad skipping through Spotify\'s own controls, with Shizuku as an optional backup, plus a clearer Setup checklist and in-app Guide. It runs fully on-device with no internet permission, no ads, and no tracking. A built-in Test Lab checks detection, pause restore, casting guard, and Silence between songs timing.',
     problemSolved:
       'Loud ads interrupt listening on Android music apps. BeatVeil mutes them locally and restores volume automatically without modifying the music app, requiring a login, or sending data over the network.',
     techStack: [
@@ -28,14 +28,14 @@ export const PROJECTS: Project[] = [
       'MIT'
     ],
     subdomain: 'io.github.lenchobel.beatveil',
-    liveDemoUrl: '/downloads/beatveil-1.0.4.apk',
+    liveDemoUrl: '/downloads/beatveil-1.0.5.apk',
     githubUrl: 'https://github.com/lenchobel/QuietBeatWorking',
     hasDownloadRelease: true,
-    releaseUrl: '/downloads/beatveil-1.0.4.apk',
-    releaseVersion: 'v1.0.4',
+    releaseUrl: '/downloads/beatveil-1.0.5.apk',
+    releaseVersion: 'v1.0.5',
     downloadStats: {
       repo: 'lenchobel/QuietBeatWorking',
-      tag: 'v1.0.4'
+      tag: 'v1.0.5'
     },
     image: '/projects/beatveil/banner.png',
     screenshots: [
@@ -64,8 +64,8 @@ export const PROJECTS: Project[] = [
     status: 'stable',
     metrics: [
       { label: 'Network', value: '0 permissions', detail: 'No internet access' },
-      { label: 'Tests', value: '72/72', detail: 'Unit tests passing' },
-      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.4' }
+      { label: 'Tests', value: '74/74', detail: 'Unit tests passing' },
+      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.5' }
     ],
     architectureDetails: {
       overview:
@@ -95,7 +95,7 @@ export const PROJECTS: Project[] = [
       concurrencyModel:
         'Single-process Android app. Media-session callbacks and scheduled checks run on the main thread through HandlerScheduler. Settings, ad stats, skip stats, and debug logs stay in local SharedPreferences and DataStore.',
       throughputBenchmark:
-        '72 unit tests pass. Verified on a Samsung SM-M236L (Android 14) for mute/restore, pause handling, cast guard, Silence between songs timing, lookalike-song false-positive guard, setup states, and counter reset. Release APK is signed and tested against the same app package.'
+        '74 unit tests pass. Verified on a Samsung SM-M236L (Android 14) for mute/restore, pause handling, cast guard, Silence between songs timing, lookalike-song false-positive guard, setup states, skip setup gating, the SKIP READY header, and counter reset. Release APK is signed and tested against the same app package.'
     }
   },
   {
