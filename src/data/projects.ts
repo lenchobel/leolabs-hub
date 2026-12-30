@@ -14,7 +14,7 @@ export const PROJECTS: Project[] = [
     category: 'mobile',
     categoryLabel: 'Android App',
     description:
-      'BeatVeil watches supported Android music apps, detects ads from Android media-session metadata, and temporarily mutes media volume until the ad ends. It runs fully on-device with no internet permission, no ads, and no tracking. A built-in Test Lab checks detection, pause restore, casting guard, and Zero-leak timing.',
+      'BeatVeil watches supported Android music apps, detects ads from Android media-session metadata, and temporarily mutes media volume until the ad ends. Version 1.0.4 adds optional Spotify ad skipping through Spotify\'s own controls, with Shizuku as an optional backup, plus a clearer Setup checklist and in-app Guide. It runs fully on-device with no internet permission, no ads, and no tracking. A built-in Test Lab checks detection, pause restore, casting guard, and Silence between songs timing.',
     problemSolved:
       'Loud ads interrupt listening on Android music apps. BeatVeil mutes them locally and restores volume automatically without modifying the music app, requiring a login, or sending data over the network.',
     techStack: [
@@ -22,19 +22,20 @@ export const PROJECTS: Project[] = [
       'Jetpack Compose',
       'Android MediaSession',
       'NotificationListenerService',
+      'Shizuku (optional)',
       'Gradle',
       'Android 10+',
       'MIT'
     ],
     subdomain: 'io.github.lenchobel.beatveil',
-    liveDemoUrl: '/downloads/beatveil-1.0.3.apk',
+    liveDemoUrl: '/downloads/beatveil-1.0.4.apk',
     githubUrl: 'https://github.com/lenchobel/QuietBeatWorking',
     hasDownloadRelease: true,
-    releaseUrl: '/downloads/beatveil-1.0.3.apk',
-    releaseVersion: 'v1.0.3',
+    releaseUrl: '/downloads/beatveil-1.0.4.apk',
+    releaseVersion: 'v1.0.4',
     downloadStats: {
       repo: 'lenchobel/QuietBeatWorking',
-      tag: 'v1.0.3'
+      tag: 'v1.0.4'
     },
     image: '/projects/beatveil/banner.png',
     screenshots: [
@@ -50,12 +51,12 @@ export const PROJECTS: Project[] = [
       },
       {
         src: '/projects/beatveil/screens/settings.webp',
-        alt: 'BeatVeil Settings screen showing Zero-leak mode and timing controls',
+        alt: 'BeatVeil Settings screen showing the Muting section and Silence between songs timing controls',
         caption: 'Settings'
       },
       {
         src: '/projects/beatveil/screens/setup.webp',
-        alt: 'BeatVeil Setup screen showing the three-step notification access flow',
+        alt: 'BeatVeil Setup screen showing the setup checklist and optional Shizuku skip steps',
         caption: 'Setup'
       }
     ],
@@ -63,12 +64,12 @@ export const PROJECTS: Project[] = [
     status: 'stable',
     metrics: [
       { label: 'Network', value: '0 permissions', detail: 'No internet access' },
-      { label: 'Tests', value: '58/58', detail: 'Unit tests passing' },
-      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.3' }
+      { label: 'Tests', value: '72/72', detail: 'Unit tests passing' },
+      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.4' }
     ],
     architectureDetails: {
       overview:
-        'Native Android app built with Kotlin and Jetpack Compose. A NotificationListenerService observes media sessions from enabled apps, AdDetector evaluates metadata in pure Kotlin, and MuteEngine lowers media volume until the ad ends or playback pauses.',
+        'Native Android app built with Kotlin and Jetpack Compose. A NotificationListenerService observes media sessions from enabled apps, AdDetector evaluates metadata in pure Kotlin, and MuteEngine lowers media volume until the ad ends or playback pauses. Optional skip mode uses Spotify\'s own media controls, with Shizuku as a backup for harder ads.',
       flow: [
         {
           title: 'Observe media sessions',
@@ -92,9 +93,9 @@ export const PROJECTS: Project[] = [
         }
       ],
       concurrencyModel:
-        'Single-process Android app. Media-session callbacks and scheduled checks run on the main thread through HandlerScheduler. Settings, stats, and debug logs stay in local SharedPreferences.',
+        'Single-process Android app. Media-session callbacks and scheduled checks run on the main thread through HandlerScheduler. Settings, ad stats, skip stats, and debug logs stay in local SharedPreferences and DataStore.',
       throughputBenchmark:
-        '58 unit tests pass. Verified on a Samsung SM-M236L (Android 14) for mute/restore, pause handling, cast guard, Zero-leak timing, and lookalike-song false-positive guard. Release APK is signed and tested against the same app package.'
+        '72 unit tests pass. Verified on a Samsung SM-M236L (Android 14) for mute/restore, pause handling, cast guard, Silence between songs timing, lookalike-song false-positive guard, setup states, and counter reset. Release APK is signed and tested against the same app package.'
     }
   },
   {
