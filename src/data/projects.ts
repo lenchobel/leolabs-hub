@@ -14,7 +14,7 @@ export const PROJECTS: Project[] = [
     category: 'mobile',
     categoryLabel: 'Android App',
     description:
-      'BeatVeil watches supported Android music apps, detects ads from Android media-session metadata, and temporarily mutes media volume until the ad ends. BeatVeil 1.0.5 adds optional Spotify ad skipping through Spotify\'s own controls, with Shizuku as an optional backup, plus a clearer Setup checklist and in-app Guide. It runs fully on-device with no internet permission, no ads, and no tracking. A built-in Test Lab checks detection, pause restore, casting guard, and Silence between songs timing.',
+      'BeatVeil watches supported Android music apps, detects ads from Android media-session metadata, and temporarily mutes media volume until the ad ends. BeatVeil 1.0.6 refines the Home layout with a calm sage green palette, improves Spotify playback resume after restarts, disables Skip ads with a reconnect reminder if Shizuku stops or the phone restarts, and simplifies Setup for notification and battery access. It runs fully on-device with no internet permission, no ads, and no tracking. A built-in Test Lab checks detection, pause restore, casting guard, and Silence between songs timing.',
     problemSolved:
       'Loud ads interrupt listening on Android music apps. BeatVeil mutes them locally and restores volume automatically without modifying the music app, requiring a login, or sending data over the network.',
     techStack: [
@@ -28,14 +28,14 @@ export const PROJECTS: Project[] = [
       'MIT'
     ],
     subdomain: 'io.github.lenchobel.beatveil',
-    liveDemoUrl: '/downloads/beatveil-1.0.5.apk',
+    liveDemoUrl: '/downloads/beatveil-1.0.6.apk',
     githubUrl: 'https://github.com/lenchobel/QuietBeatWorking',
     hasDownloadRelease: true,
-    releaseUrl: '/downloads/beatveil-1.0.5.apk',
-    releaseVersion: 'v1.0.5',
+    releaseUrl: '/downloads/beatveil-1.0.6.apk',
+    releaseVersion: 'v1.0.6',
     downloadStats: {
       repo: 'lenchobel/QuietBeatWorking',
-      tag: 'v1.0.5'
+      tag: 'v1.0.6'
     },
     image: '/projects/beatveil/banner.png',
     screenshots: [
@@ -64,8 +64,8 @@ export const PROJECTS: Project[] = [
     status: 'stable',
     metrics: [
       { label: 'Network', value: '0 permissions', detail: 'No internet access' },
-      { label: 'Tests', value: '74/74', detail: 'Unit tests passing' },
-      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.5' }
+      { label: 'Tests', value: '79/79', detail: 'Unit tests passing' },
+      { label: 'Support', value: 'Android 10+', detail: 'API 29–36 · v1.0.6' }
     ],
     architectureDetails: {
       overview:
