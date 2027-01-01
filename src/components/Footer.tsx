@@ -39,7 +39,7 @@ export function Footer() {
               GitHub
             </a>
             <a
-              href="https://linkedin.com/in/lencho-dev-a47a70402"
+              href="https://www.linkedin.com/in/lencho-belay-a47a70402"
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-paper/35 px-3.5 font-mono text-[11px] uppercase tracking-[0.09em] transition-colors hover:border-mustard hover:bg-mustard hover:text-ink"

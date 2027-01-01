@@ -125,7 +125,7 @@ export function ContactSection() {
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
-                  href="https://linkedin.com/in/lencho-dev-a47a70402"
+                  href="https://www.linkedin.com/in/lencho-belay-a47a70402"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-[52px] items-center justify-between gap-3 border-2 border-ink bg-paper px-4 py-3 transition-colors hover:bg-mustard"

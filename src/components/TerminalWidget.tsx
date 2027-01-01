@@ -193,7 +193,7 @@ export function TerminalWidget() {
         '  Email:   leobell444@gmail.com',
         '  Site:    https://leolabs.com.et',
         '  GitHub:  https://github.com/lenchobel',
-        '  LinkedIn: https://linkedin.com/in/lencho-dev-a47a70402',
+        '  LinkedIn: https://www.linkedin.com/in/lencho-belay-a47a70402',
       ];
     } else if (lower === 'whoami') {
       outputResult = 'visitor@leolabs / guest session / read-only';
