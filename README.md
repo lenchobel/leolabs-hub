@@ -72,8 +72,8 @@ The site uses a warm print-poster language inspired by the BeatVeil Android app:
 BeatVeil is distributed through its GitHub release asset:
 
 - Page: `https://leolabs.com.et/`
-- APK link: `https://leolabs.com.et/downloads/beatveil-1.0.5.apk`
-- Release asset: `https://github.com/lenchobel/QuietBeatWorking/releases/download/v1.0.5/beatveil-1.0.5.apk`
+- APK link: `https://leolabs.com.et/downloads/beatveil-1.0.6.apk`
+- Release asset: `https://github.com/lenchobel/QuietBeatWorking/releases/download/v1.0.6/beatveil-1.0.6.apk`
 
 `vercel.json` redirects the site APK path to the GitHub release asset. GitHub counts each asset download. The card and project modal sum download counts across `https://api.github.com/repos/lenchobel/QuietBeatWorking/releases` and cache the total for 5 minutes in `sessionStorage`. Projects show the badge only when they define `downloadStats`; web-only apps do not have a fake download count.
 
